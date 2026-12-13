@@ -6,6 +6,7 @@ import { MunicipalBanner } from "@/components/MunicipalBanner";
 import { FooterApoyanos } from "@/components/FooterApoyanos";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { EleccionSwitch } from "@/components/EleccionSwitch";
+import { Popunder } from "@/components/Popunder";
 import { isProductionAnalyticsEnvironment } from "@/lib/analytics";
 import "./globals.css";
 
@@ -251,6 +252,7 @@ export default function RootLayout({
             </p>
           </div>
         </footer>
+        {analyticsEnabled ? <Popunder /> : null}
       </body>
     </html>
   );
