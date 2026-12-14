@@ -44,10 +44,13 @@ export function armarMensaje(pregunta: string, fuentes: PropuestaHallada[]): str
 
 async function* escribirClaude(mensaje: string, apiKey: string): AsyncGenerator<string> {
   const cliente = new Anthropic({ apiKey, timeout: ESPERA_MS, maxRetries: 1 });
+  const model = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
   const flujo = cliente.messages.stream({
-    model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5",
-    // El límite incluye lo que el modelo piensa antes de responder.
-    max_tokens: 1024,
+    model,
+    // Incluye lo que piensan los modelos que no saben responder sin pensar.
+    max_tokens: 4096,
+    // Haiku responde sin pensar antes: agrupar 12 fuentes le agotaba el límite, y así el visitante espera menos.
+    thinking: { type: model.startsWith("claude-haiku") ? "disabled" : "adaptive" },
     output_config: { effort: "low" },
     system: INSTRUCCIONES,
     messages: [{ role: "user", content: mensaje }],
