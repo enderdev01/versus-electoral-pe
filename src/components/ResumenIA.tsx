@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import type { PropuestaHallada } from "@/lib/buscador";
-import { leerResumen, type Idea } from "@/lib/resumen";
+import { leerResumen, VERSION_RESUMEN, type Idea } from "@/lib/resumen";
 import { CandidatoAvatar } from "./CandidatoAvatar";
 
 type Estado = "pensando" | "escribiendo" | "listo" | "cortado" | "nada";
@@ -17,7 +17,7 @@ const trasUnMomento = (ms: number) => ({ "--retraso": `${ms}ms` }) as CSSPropert
 export function ResumenIA({ pregunta, fuentes }: { pregunta: string; fuentes: PropuestaHallada[] }) {
   const [texto, setTexto] = useState("");
   const [estado, setEstado] = useState<Estado>("pensando");
-  const url = `/api/preguntar/resumen?${new URLSearchParams({ q: pregunta, ids: fuentes.map((f) => f.id).join(",") })}`;
+  const url = `/api/preguntar/resumen?${new URLSearchParams({ q: pregunta, ids: fuentes.map((f) => f.id).join(","), v: VERSION_RESUMEN })}`;
 
   useEffect(() => {
     const control = new AbortController();
@@ -44,13 +44,15 @@ export function ResumenIA({ pregunta, fuentes }: { pregunta: string; fuentes: Pr
     return () => control.abort();
   }, [url]);
 
-  if (estado === "nada") return null;
   const { respuesta, ideas } = leerResumen(texto);
+  // El primer trozo puede llegar partido: sin una idea completa todavía no hay nada que mostrar.
+  const pensando = ideas.length === 0 && (estado === "pensando" || estado === "escribiendo");
+  if (ideas.length === 0 && !pensando) return null;
   return (
     <section aria-labelledby="resumen-ia" className="aparecer mb-12 rounded-xl bg-cedula p-5 sm:p-7">
       <h2 id="resumen-ia" className="font-bold">Resumen con IA</h2>
-      <div aria-live="polite" aria-busy={estado === "pensando"}>
-        {estado === "pensando" ? (
+      <div aria-live="polite" aria-busy={pensando}>
+        {pensando ? (
           <p className="titular mt-2 text-2xl sm:text-3xl">
             {fuentes.length === 1 ? "Leyendo la propuesta…" : `Leyendo ${fuentes.length} propuestas…`}
           </p>
@@ -58,7 +60,7 @@ export function ResumenIA({ pregunta, fuentes }: { pregunta: string; fuentes: Pr
           respuesta && <p className="entrar titular mt-2 max-w-3xl text-balance text-2xl sm:text-3xl">{respuesta}</p>
         )}
       </div>
-      {estado === "pensando" ? (
+      {pensando ? (
         <Leyendo fuentes={fuentes} />
       ) : (
         <ol className="mt-6">

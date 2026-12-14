@@ -9,6 +9,9 @@
  * navegador, para dibujarlo mientras llega.
  */
 
+/** Va en la dirección del resumen: la CDN guarda respuestas de despliegues anteriores. Súbela si cambian el formato o las instrucciones. */
+export const VERSION_RESUMEN = "2";
+
 export interface Idea {
   titulo: string;
   apoyos: Array<{ fuente: number; detalle: string }>;

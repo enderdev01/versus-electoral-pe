@@ -5,8 +5,9 @@ import { resumirConIA } from "@/lib/resumen-ia";
 
 export const maxDuration = 30;
 
-// Cada pregunta distinta cuesta una llamada; repetida, la contesta la CDN hasta
-// el siguiente despliegue. Las fuentes van en la URL, así que sus [n] siempre coinciden.
+// Cada pregunta distinta cuesta una llamada; repetida, la contesta la CDN una semana,
+// también tras un despliegue: por eso la página agrega ?v= (VERSION_RESUMEN).
+// Las fuentes van en la URL, así que sus [n] siempre coinciden.
 const CACHE = "public, max-age=0, s-maxage=604800";
 const SIN_CACHE = { "Cache-Control": "no-store" };
 
