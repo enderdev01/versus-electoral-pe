@@ -4,11 +4,8 @@ None of these has a `control.mjs` command, on purpose: running them changes the 
 
 | Command | Writes |
 | --- | --- |
-| `npm run sync:onpe` | `ConteoOnpe` row (`erm-2026-lima`) and `src/lib/conteo-oficial-data.json` |
-| `npm run ingest:planes-municipales`, `ingest:fotos-municipales`, `backfill:noticias-municipales` | DB rows and files under `public/` |
-| `npm run db:push`, `db:migrate:*`, `db:seed` | schema and data |
+| `cf d1 query`, `cf d1 migrations apply` without `--local` | the live D1 database |
+| `npm run ingest:planes-municipales`, `ingest:fotos-municipales` | files under `public/` |
 | `npm run gen:fotos-manifest`, `gen:avatars` | generated manifest and images |
 
-The LaunchAgent `com.onilabs.versus-onpe-sync` runs `sync:onpe` every 60 s when loaded; check `launchctl list` before assuming the JSON is stable.
-
-Read-only checks that are safe: `npm run check:site-url`, `npm run check:isr`.
+Read-only checks that are safe: `npm run check:site-url`.

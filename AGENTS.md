@@ -16,4 +16,4 @@ Work on a `feat/`, `fix/` or `hotfix/` branch. Commits on `main` are blocked by 
 
 ## Careful
 
-`npm run sync:onpe` and `npm run backfill:noticias-municipales` write to the database.
+The site only reads the D1 database. `cf d1 query` and `cf d1 migrations apply` without `--local` change the live one.

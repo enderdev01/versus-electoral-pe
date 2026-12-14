@@ -173,11 +173,11 @@ test("accepted pairs deduplicate and stale attempts cannot apply", () => {
 });
 
 test("analytics runs only on Vercel production", () => {
-  assert.equal(isProductionAnalyticsEnvironment({ nodeEnv: "production", vercelEnv: "production" }), true);
+  assert.equal(isProductionAnalyticsEnvironment({ nodeEnv: "production", siteEnv: "production" }), true);
   for (const environment of [
-    { nodeEnv: "production", vercelEnv: "preview" },
-    { nodeEnv: "production", vercelEnv: undefined },
-    { nodeEnv: "development", vercelEnv: undefined },
+    { nodeEnv: "production", siteEnv: "preview" },
+    { nodeEnv: "production", siteEnv: undefined },
+    { nodeEnv: "development", siteEnv: undefined },
   ]) {
     assert.equal(isProductionAnalyticsEnvironment(environment), false);
   }

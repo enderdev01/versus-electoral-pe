@@ -14,10 +14,7 @@ Values below were observed on 2026-11-13 against the local dev server. Counts an
 | Candidates API | `GET /api/candidatos?eleccion=` | `node scripts/control.mjs get "/api/candidatos?eleccion=municipal-2026"` | [api.md](api.md) |
 | News API | `GET /api/noticias?candidato=&page=&limit=` | `node scripts/control.mjs get "/api/noticias?candidato=adelina-rivera-escudero&limit=1"` | [api.md](api.md) |
 | Proposals API | `GET /api/propuestas?candidato=` (static JSON, no DB) | `node scripts/control.mjs get "/api/propuestas?candidato=adelina-rivera-escudero"` | [api.md](api.md) |
-| ONPE count API | `GET /api/onpe/conteo`, the DB copy of the official count | `node scripts/control.mjs get /api/onpe/conteo --expect actualizado` | [api.md](api.md) |
-| Visitors API | `GET /api/visitantes` (GA4 read) | `node scripts/control.mjs get /api/visitantes` | [api.md](api.md) |
 | Screenshot | Headless capture of any route | `node scripts/control.mjs screenshot` | [pages.md](pages.md) |
-| 3D flag scene | `VersusFlag3D` (React Three Fiber) | manual verification: not reachable | [canvas.md](canvas.md) |
-| ONPE sync, ingest scripts | Write to the database or the committed JSON | not wrapped on purpose (they write) | [writers.md](writers.md) |
+| Ingest scripts | Write committed files | not wrapped on purpose (they write) | [writers.md](writers.md) |
 
 Gate: `node scripts/control.mjs doctor`, then `node scripts/control.mjs verify` (typecheck, lint, test). Playwright specs in `tests/*.spec.ts` are not part of `verify`.

@@ -244,11 +244,11 @@ export function createPageViewTracker(
 
 export function isProductionAnalyticsEnvironment(environment: {
   nodeEnv: string | undefined;
-  vercelEnv: string | undefined;
+  siteEnv: string | undefined;
 }): boolean {
   return (
     environment.nodeEnv === "production" &&
-    environment.vercelEnv === "production"
+    environment.siteEnv === "production"
   );
 }
 

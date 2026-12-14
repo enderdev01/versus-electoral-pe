@@ -8,8 +8,6 @@ Run with `node scripts/control.mjs get "<path>" [--expect <text>]`. Observed 202
 | `GET /api/candidatos` | `eleccion=presidencial-2026` | 200, JSON array of 36 items (first slug `alex-gonzalez-castillo`) |
 | `GET /api/noticias` | `candidato=<slug>&limit=1` | 200, `{ noticias, total, page, totalPages }` |
 | `GET /api/propuestas` | `candidato=<slug>` | 200, `{ plan: { jneId, expediente, fuenteUrl, pdfUrl, ... } }` |
-| `GET /api/onpe/conteo` | none | 200, `{ conteo: { actualizado, ambitos[43] } }`; ambito 0 is `lima-metropolitana` with `actasPct` and up to 10 `filas`. Returns 503 when the DB is down |
-| `GET /api/visitantes` | none | 200, body `null` locally (likely no GA4 credentials here; not confirmed) |
 
 ## Edge cases
 
