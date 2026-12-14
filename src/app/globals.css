@@ -1,226 +1,271 @@
 @import "tailwindcss";
 
-:root {
-  --background: #030712;
-  --foreground: #f9fafb;
+/*
+ * Identidad: la cédula de sufragio. Papel claro, tinta índigo (la tinta
+ * indeleble) y un solo rojo, reservado para marcar: el aspa, la acción
+ * principal y lo que está activo. La casilla con aspa es la pieza que se repite.
+ */
+@theme {
+  --color-papel: #f4f5fa;
+  --color-hoja: #ffffff;
+  --color-cedula: #e4e7f5;
+  --color-linea: #d3d6e6;
+  --color-tinta: #17163a;
+  --color-tinta-2: #55546f;
+  --color-rojo: #c8102e;
+  --color-rojo-2: #a30c24;
+  --color-rojo-claro: #fdecee;
+
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-linea) transparent;
+  }
+
+  body {
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-tinta);
+    color: #fff;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a,
+  button,
+  select,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-rojo);
+    outline-offset: 2px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  main,
+  section,
+  article,
+  form,
+  fieldset {
+    min-width: 0;
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
 }
 
-/* Focus-visible for keyboard accessibility */
-:focus-visible {
-  outline: 2px solid #ef4444;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
+@layer components {
+  .contenedor {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
 
-.skip-link {
-  position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 100;
-  transform: translateY(-200%);
-  border-radius: 0.5rem;
-  background: #fff;
-  color: #111827;
-  padding: 0.75rem 1rem;
-  font-weight: 700;
-}
+  /* Titulares estrechos y pesados, como la letra de una cédula. */
+  .titular {
+    font-weight: 800;
+    font-stretch: 84%;
+    letter-spacing: -0.015em;
+    line-height: 1.04;
+  }
 
-.skip-link:focus-visible {
-  transform: translateY(0);
-}
-
-main:focus {
-  outline: none;
-}
-
-main,
-section,
-article,
-form,
-fieldset {
-  min-width: 0;
-}
-
-/* Custom scrollbar for dark theme */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #374151;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #4b5563;
-}
-
-/* Mobile: only enforce touch targets on primary interactive elements, not all links */
-@media (max-width: 768px) {
-  nav a,
-  .cta-link {
-    min-height: 44px;
+  .boton,
+  .boton-2 {
     display: inline-flex;
+    min-height: 3rem;
     align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    user-select: none;
+    transition:
+      background-color 150ms,
+      transform 140ms var(--ease-salida);
   }
-}
 
-/* SEO: content-visibility para secciones below-the-fold (solo en home) */
-.home-page section:not(:first-of-type) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 600px;
-}
-
-/* Utility: line-clamp */
-.line-clamp-2 {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-/* Marquee animation */
-/* Seamless loop: the content is rendered twice, so sliding by half returns to an identical frame. */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
+  .boton {
+    background: var(--color-rojo);
+    color: #fff;
   }
-  to {
-    transform: translateX(-50%);
-  }
-}
 
-.animate-marquee {
-  animation: marquee 45s linear infinite;
-}
-
-/* Fade in */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+  .boton-2 {
+    border: 1.5px solid var(--color-tinta);
+    background: var(--color-hoja);
+    color: var(--color-tinta);
   }
-  to {
+
+  .boton:active,
+  .boton-2:active {
+    transform: scale(0.97);
+  }
+
+  .boton:disabled,
+  .boton-2:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  /* 1rem como mínimo: con menos, iOS hace zoom al enfocar el campo. */
+  .campo {
+    min-height: 3.25rem;
+    width: 100%;
+    min-width: 0;
+    border: 1.5px solid var(--color-tinta);
+    border-radius: 0.5rem;
+    background: var(--color-hoja);
+    color: var(--color-tinta);
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .campo::placeholder {
+    color: var(--color-tinta-2);
     opacity: 1;
+  }
+
+  .hoja {
+    border: 1px solid var(--color-linea);
+    border-radius: 0.75rem;
+    background: var(--color-hoja);
+  }
+
+  .enlace {
+    font-weight: 600;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-rojo);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  /* Filtros y opciones que se marcan. */
+  .ficha {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1.5px solid var(--color-linea);
+    border-radius: 0.5rem;
+    background: var(--color-hoja);
+    padding: 0.5rem 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    user-select: none;
+    transition:
+      background-color 150ms,
+      border-color 150ms;
+  }
+
+  .ficha[aria-pressed="true"] {
+    border-color: var(--color-tinta);
+    background: var(--color-tinta);
+    color: #fff;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .boton:not(:disabled):hover {
+      background: var(--color-rojo-2);
+    }
+
+    .boton-2:not(:disabled):hover {
+      background: var(--color-cedula);
+    }
+
+    .enlace:hover {
+      color: var(--color-rojo-2);
+    }
+
+    .ficha:not([aria-pressed="true"]):hover {
+      border-color: var(--color-tinta);
+    }
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    border-radius: 0.5rem;
+    background: var(--color-tinta);
+    color: #fff;
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+  }
+
+  .skip-link:focus-visible {
     transform: translateY(0);
   }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.6s ease-out both;
+/* El aspa se traza al marcar una casilla: primero un brazo, luego el otro. */
+.aspa-trazo path {
+  stroke-dasharray: 1;
+  animation: trazar 190ms var(--ease-salida) both;
 }
 
-/* Staggered fade in for card grids */
-@keyframes fadeInUp {
+.aspa-trazo path + path {
+  animation-delay: 130ms;
+}
+
+@keyframes trazar {
   from {
-    opacity: 0;
-    transform: translateY(16px);
+    stroke-dashoffset: 1;
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    stroke-dashoffset: 0;
   }
 }
 
-.animate-fade-in-up {
-  animation: fadeInUp 0.5s ease-out both;
-}
-
-/* Pulse glow for comparing */
-@keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(220, 38, 38, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(220, 38, 38, 0.6);
-  }
-}
-
-.animate-pulse-glow {
-  animation: pulseGlow 2s ease-in-out infinite;
-}
-
-/* Slide down for dropdown menus */
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-slide-down {
-  animation: slideDown 0.2s ease-out both;
-}
-
-/* Shimmer for loading states */
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-.animate-shimmer {
-  background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.05) 50%, transparent 75%);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
-
-/* Loading dots wave */
-@keyframes dotWave {
-  0%, 60%, 100% {
-    transform: translateY(0);
-    opacity: 0.4;
-  }
-  30% {
-    transform: translateY(-12px);
-    opacity: 1;
-  }
-}
-.dot-wave span {
-  animation: dotWave 1.2s ease-in-out infinite;
-}
-.dot-wave span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.dot-wave span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-/* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-fade-in,
-  .animate-fade-in-up,
-  .animate-pulse-glow,
-  .animate-slide-down,
-  .animate-shimmer {
-    animation: none !important;
-  }
   *,
   *::before,
   *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }

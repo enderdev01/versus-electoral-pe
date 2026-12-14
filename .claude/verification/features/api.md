@@ -9,7 +9,9 @@ Run with `node scripts/control.mjs get "<path>" [--expect <text>]`. Observed 202
 | `GET /api/noticias` | `candidato=<slug>&limit=1` | 200, `{ noticias, total, page, totalPages }` |
 | `GET /api/propuestas` | `candidato=<slug>` | 200, `{ plan: { jneId, expediente, fuenteUrl, pdfUrl, ... } }` |
 | `GET /api/onpe/conteo` | none | 200, `{ conteo: { actualizado, ambitos[43] } }`; ambito 0 is `lima-metropolitana` with `actasPct` and up to 10 `filas`. Returns 503 when the DB is down |
-| `GET /api/visitantes` | none | 200, body `null` locally (likely no GA4 credentials here; not confirmed) |
+| `GET /api/preguntar` | `q=<3 to 160 chars>`, optional `distrito=<slug>`, `ganadores=1` | 200, `{ fuentes: [{ id, dimension, objetivo, meta, candidato, partido, slug, lugar, gano }] }`, at most 12 |
+| `GET /api/preguntar/resumen` | same | 200, `{ resumen }`: text with `[n]` citations, or `null` without `OPENAI_API_KEY` or when the model cites nothing. **Each call with a key costs money**: to test, point `OPENAI_BASE_URL` at a local stub |
+| `GET /api/a-ciegas` | optional `distrito=<slug>` | 200, `{ rondas: [5] }`, different on every call |
 
 ## Edge cases
 
@@ -17,6 +19,8 @@ Run with `node scripts/control.mjs get "<path>" [--expect <text>]`. Observed 202
 | --- | --- |
 | `/api/candidatos` with no `eleccion` | 200, 485 items (municipal default) |
 | `/api/candidatos?eleccion=zzz` | 200, falls back to the municipal list instead of rejecting |
+| `/api/preguntar?q=a`, `/api/preguntar?q=parques&distrito=zzz`, `/api/a-ciegas?distrito=zzz` | 400 |
+| `/api/preguntar/resumen`, more than 60 calls an hour from one IP | 429 `{"resumen":null}`; the page then shows the proposals without a summary |
 | `/api/propuestas` without `candidato` | 400 `{"error":"Falta el candidato"}` |
 | `/api/propuestas?candidato=nope` | 200 `{"plan":null}` |
 | `/api/noticias?candidato=nope&page=0` | **500** with a Prisma error text in the body (internal detail leaks). Pre-existing, not fixed here |

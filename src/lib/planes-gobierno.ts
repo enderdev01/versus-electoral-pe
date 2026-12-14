@@ -22,10 +22,11 @@ export interface PlanGobiernoView {
   propuestas: PropuestaView[];
 }
 
-const PLANES = data.planes as Record<string, PlanGobiernoView>;
+/** Planes municipales del JNE por slug de candidato. Solo en el servidor: el JSON pesa 5 MB. */
+export const PLANES = data.planes as Record<string, PlanGobiernoView>;
 
 export const METADATA_PLANES = data.metadata;
 
-export async function obtenerPlanGobierno(slug: string): Promise<PlanGobiernoView | null> {
-  return PLANES[slug] ?? null;
+export function obtenerPlanGobierno(slug: string): PlanGobiernoView | null {
+  return Object.hasOwn(PLANES, slug) ? PLANES[slug] : null;
 }

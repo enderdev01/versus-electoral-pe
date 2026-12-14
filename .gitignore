@@ -57,3 +57,4 @@ next-env.d.ts
 
 # estado local de agentes por repo (persona, runtime)
 /.pi/
+.skuizops/

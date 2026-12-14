@@ -1,13 +1,12 @@
 import { GRAVEDAD, type GravedadKey } from "@/lib/candidatos";
 
+/** Etapa judicial de una noticia. No usarla como etiqueta de una persona. */
 export function GravedadBadge({ gravedad }: { gravedad: string }) {
   const info = GRAVEDAD[gravedad as GravedadKey] || GRAVEDAD.LIMPIO;
 
   return (
-    <span
-      className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-wide"
-      style={{ backgroundColor: `${info.color}15`, color: info.color, border: `1px solid ${info.color}25` }}
-    >
+    <span className="inline-flex items-center gap-1.5 text-sm font-bold" style={{ color: info.color }}>
+      <span className="size-2.5 rounded-[3px]" style={{ backgroundColor: info.color }} aria-hidden="true" />
       {info.label}
     </span>
   );

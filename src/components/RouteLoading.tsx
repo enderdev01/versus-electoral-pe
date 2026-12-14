@@ -4,11 +4,9 @@ interface RouteLoadingProps {
 
 export function RouteLoading({ message = "Cargando información..." }: RouteLoadingProps) {
   return (
-    <div className="min-h-[50vh] flex items-center justify-center px-4">
-      <div className="w-full max-w-xs rounded-2xl border border-gray-800 bg-gray-900/60 p-6 text-center backdrop-blur-sm">
-        <div className="mx-auto h-16 w-16 rounded-full border-4 border-gray-700 border-t-red-500 animate-spin" />
-        <p className="mt-4 text-sm text-gray-300">{message}</p>
-      </div>
+    <div className="contenedor flex min-h-[50vh] flex-col items-center justify-center gap-4 py-10" role="status">
+      <div className="size-12 animate-spin rounded-full border-4 border-linea border-t-rojo" aria-hidden="true" />
+      <p className="text-center text-tinta-2">{message}</p>
     </div>
   );
 }

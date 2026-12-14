@@ -1,17 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useMemo, useState } from "react";
+import { GRAVEDAD, type GravedadKey } from "@/lib/candidatos";
 import type { ConteoStanding } from "@/lib/conteo-oficial";
 import type { ExitPollStanding } from "@/lib/exit-poll";
+import { useParametro } from "@/lib/mi-distrito";
+import { normalize } from "@/lib/normalize";
+import type { PlanGobiernoView } from "@/lib/planes-gobierno";
 import { CandidatoAvatar } from "./CandidatoAvatar";
-import { GravedadBadge } from "./GravedadBadge";
 import { NoticiaItem } from "./NoticiaItem";
 import { PlanGobierno } from "./PlanGobierno";
-import { GRAVEDAD, type GravedadKey } from "@/lib/candidatos";
-import type { PlanGobiernoView } from "@/lib/planes-gobierno";
 
-const ORDEN_GRAVEDAD: GravedadKey[] = ["MUY_PELIGROSO", "PELIGROSO", "MODERADO", "LEVE", "LIMPIO"];
+const ETAPAS = Object.keys(GRAVEDAD) as GravedadKey[];
+
+/** Hay fichas con 200 notas: se muestran de a pocas. */
+const POR_PAGINA = 12;
 
 interface NoticiaView {
   id: number;
@@ -20,7 +24,6 @@ interface NoticiaView {
   url: string;
   fuente: string;
   gravedad: string;
-  tipo: string;
   fechaNoticia: string | null;
 }
 
@@ -28,236 +31,145 @@ interface CandidatoDetalleClientProps {
   slug: string;
   nombre: string;
   partido: string;
-  peorGravedad: GravedadKey;
+  /** A qué postuló, p. ej. "Alcaldía de Miraflores". */
+  postulacion: string;
   gravedadCounts: Record<string, number>;
   noticias: NoticiaView[];
   planGobierno?: PlanGobiernoView | null;
-  basePath?: string;
-  /** Municipal only: link to the versus flow preselecting this candidate's ámbito. */
+  volver: { href: string; texto: string };
   compareHref?: string;
-  /** Label for the compare link, e.g. "Santiago de Surco" or "Lima Metropolitana". */
-  compareZonaLabel?: string;
-  /** Election night: this candidate's position in each published exit poll. */
+  /** Solo si encabezó la lista ganadora: la página donde se siguen sus promesas. */
+  seguimientoHref?: string;
   exitPoll?: ExitPollStanding[];
-  /** Election night: this candidate's position in the official ONPE count. */
   conteo?: ConteoStanding | null;
 }
+
+const pct = (n: number) => `${n.toLocaleString("es-PE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
 export function CandidatoDetalleClient({
   slug,
   nombre,
   partido,
-  peorGravedad,
+  postulacion,
   gravedadCounts,
   noticias,
   planGobierno = null,
-  basePath = "/candidato",
+  volver,
   compareHref,
-  compareZonaLabel,
+  seguimientoHref,
   exitPoll = [],
   conteo = null,
 }: CandidatoDetalleClientProps) {
-  const [gravedadSeleccionada, setGravedadSeleccionada] = useState<GravedadKey | null>(null);
+  // undefined: sin tocar, manda el ?gravedad= del enlace. Se lee en el navegador
+  // para que las ~520 fichas sigan siendo estáticas y salgan de la CDN.
+  const [elegida, setElegida] = useState<GravedadKey | null | undefined>(undefined);
+  const enlazada = useParametro("gravedad");
+  const etapa = elegida !== undefined ? elegida : (ETAPAS.find((e) => e === enlazada) ?? null);
   const [busqueda, setBusqueda] = useState("");
+  const [visibles, setVisibles] = useState(POR_PAGINA);
 
-  // El preselector ?gravedad= se lee en el cliente a propósito: si la página
-  // servidora leyera searchParams, Next la marcaría dinámica y cada una de las
-  // ~485 fichas se renderizaría por request en vez de servirse desde la CDN.
-  //
-  // Tampoco sirve useSearchParams(): en una ruta estática obliga a envolver esto
-  // en <Suspense>, y entonces la ficha entera deja de prerenderizarse (pérdida de
-  // SEO en 485 páginas). Leer la URL una vez tras montar es justo el caso de
-  // "sincronizar con un sistema externo" que el efecto existe para cubrir.
-  useEffect(() => {
-    const g = new URLSearchParams(window.location.search).get("gravedad");
-    if (g && ORDEN_GRAVEDAD.includes(g as GravedadKey)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setGravedadSeleccionada(g as GravedadKey);
-    }
-  }, []);
+  const filtradas = useMemo(() => {
+    const q = normalize(busqueda.trim());
+    return noticias.filter(
+      (n) => (!etapa || n.gravedad === etapa) && (!q || normalize(`${n.titulo} ${n.descripcion} ${n.fuente}`).includes(q))
+    );
+  }, [noticias, etapa, busqueda]);
 
-  const noticiasFiltradas = useMemo(() => {
-    const q = busqueda.trim().toLowerCase();
-    return noticias.filter((n) => {
-      if (gravedadSeleccionada && n.gravedad !== gravedadSeleccionada) return false;
-      if (!q) return true;
-      return (
-        n.titulo.toLowerCase().includes(q)
-        || n.descripcion.toLowerCase().includes(q)
-        || n.fuente.toLowerCase().includes(q)
-      );
-    });
-  }, [noticias, gravedadSeleccionada, busqueda]);
+  function filtrar(nueva: GravedadKey | null) {
+    setElegida(nueva);
+    setVisibles(POR_PAGINA);
+  }
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      <section className="py-12 px-4">
-        <div className="mx-auto max-w-4xl">
-          {/* Breadcrumb */}
-          <nav className="mb-6 text-xs sm:text-sm text-gray-500 flex items-center gap-1.5 flex-wrap">
-            <Link prefetch={false} href="/" className="hover:text-white transition-colors">Inicio</Link>
-            <span className="text-gray-700">/</span>
-            <Link prefetch={false} href={basePath} className="hover:text-white transition-colors">Candidatos</Link>
-            <span className="text-gray-700">/</span>
-            <span className="text-gray-300 font-medium truncate max-w-[200px] sm:max-w-none">{nombre}</span>
-          </nav>
+    <div className="contenedor max-w-4xl py-8 sm:py-12">
+      <Link prefetch={false} href={volver.href} className="enlace inline-flex min-h-11 items-center">{volver.texto}</Link>
 
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-8">
-            <CandidatoAvatar
-              slug={slug}
-              nombre={nombre}
-              size={80}
-              className="rounded-xl border-3 shrink-0 sm:!w-[112px] sm:!h-[112px]"
-              style={{
-                borderColor: GRAVEDAD[peorGravedad].color,
-                boxShadow: `0 0 20px ${GRAVEDAD[peorGravedad].color}25`,
-              }}
-            />
-            <div className="text-center sm:text-left">
-              <h1 className="text-xl sm:text-3xl font-black text-white">{nombre}</h1>
-              <p className="mt-0.5 text-sm sm:text-lg text-gray-400">{partido}</p>
-              {conteo && (
-                <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:justify-start sm:text-sm">
-                  <span className="font-bold uppercase tracking-wider text-red-500">Conteo ONPE</span>
-                  <span className="font-bold tabular-nums text-white">
-                    {conteo.puesto === 1 ? "Ganador · " : `${conteo.puesto}.º · `}{formatPct(conteo.porcentaje)}%
-                  </span>
-                  <span className="text-gray-500">{formatPct(conteo.actasPct)}% de actas</span>
-                </p>
-              )}
-              {exitPoll.length > 0 && (
-                <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:justify-start sm:text-sm">
-                  <span className="font-bold uppercase tracking-wider text-red-500">Boca de urna</span>
-                  {exitPoll.map((e) => (
-                    <span key={e.fuente} className="text-gray-300">
-                      <span className="font-bold tabular-nums text-white">
-                        {e.puesto}.º · {formatPct(e.porcentaje)}%
-                      </span>{" "}
-                      <span className="text-gray-500">{e.fuente}</span>
-                    </span>
-                  ))}
-                </p>
-              )}
-              <div className="mt-2 flex items-center gap-2 sm:gap-3 justify-center sm:justify-start">
-                <GravedadBadge gravedad={peorGravedad} />
-                <span className="text-xs sm:text-sm text-gray-500">
-                  {noticiasFiltradas.length} noticia{noticiasFiltradas.length !== 1 ? "s" : ""}
-                  {gravedadSeleccionada ? ` (${GRAVEDAD[gravedadSeleccionada].label})` : ""}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {compareHref && (
-            <div className="mb-8 text-center sm:text-left">
-              <Link
-                prefetch={false}
-                href={compareHref}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-700 bg-gray-900/70 px-5 py-2.5 text-sm font-bold text-gray-200 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:border-red-500/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white active:scale-[0.97]"
-              >
-                Comparar con otro candidato de {compareZonaLabel}
-                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-            </div>
+      <div className="mt-3 flex items-start gap-4 sm:items-center sm:gap-6">
+        <CandidatoAvatar slug={slug} nombre={nombre} size={128} className="max-sm:size-20!" />
+        <div className="min-w-0">
+          <h1 className="titular text-3xl sm:text-5xl">{nombre}</h1>
+          <p className="mt-2 text-lg">{partido}</p>
+          <p className="text-tinta-2">Postuló a: {postulacion}</p>
+          {conteo && (
+            <p className="mt-1 text-tinta-2">
+              {conteo.puesto === 1 ? "Encabezó la lista más votada" : `Puesto ${conteo.puesto}`} con{" "}
+              <strong className="text-tinta">{pct(conteo.porcentaje)}</strong> de los votos válidos, según la ONPE.
+            </p>
           )}
+          {exitPoll.map((e) => (
+            <p key={e.fuente} className="mt-1 text-tinta-2">
+              Boca de urna de {e.fuente}: puesto {e.puesto} con {pct(e.porcentaje)}.
+            </p>
+          ))}
+        </div>
+      </div>
 
-          {planGobierno && (
-            <section className="mb-10 rounded-2xl border border-gray-800/70 bg-gray-950/60 p-4 sm:p-6">
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-2 border-b border-gray-800/60 pb-3">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-400">
-                    Fuente oficial JNE
-                  </p>
-                  <h2 className="mt-1 text-base font-black uppercase tracking-[0.12em] text-white">
-                    Propuestas y plan de gobierno
-                  </h2>
-                </div>
-                <span className="text-xs font-bold text-gray-400">
-                  {planGobierno.propuestas.length} propuestas
-                </span>
-              </div>
-              <PlanGobierno plan={planGobierno} />
-            </section>
-          )}
+      {(compareHref || seguimientoHref) && (
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          {seguimientoHref && <Link prefetch={false} href={seguimientoHref} className="boton">Seguir sus promesas</Link>}
+          {compareHref && <Link prefetch={false} href={compareHref} className="boton-2">Comparar con otra candidatura</Link>}
+        </div>
+      )}
 
-          {/* Search local */}
-          <div className="mb-5">
-            <input
-              type="text"
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar en noticias..."
-              className="w-full rounded-xl bg-gray-900/60 border border-gray-800/60 text-white text-sm px-4 py-2.5 placeholder-gray-500 focus:outline-none focus:border-gray-600 transition-colors"
-            />
-          </div>
+      {planGobierno && (
+        <section className="mt-12">
+          <h2 className="titular mb-4 text-3xl">Lo que propuso</h2>
+          <PlanGobierno plan={planGobierno} />
+        </section>
+      )}
 
-          {/* Gravedad breakdown */}
-          {Object.keys(gravedadCounts).length > 0 && (
-            <div className="mb-8 grid grid-cols-5 gap-1.5 sm:gap-2.5">
-              {ORDEN_GRAVEDAD.map((g) => {
-                const active = gravedadSeleccionada === g;
-                return (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => setGravedadSeleccionada(active ? null : g)}
-                    className={`group rounded-lg sm:rounded-xl border bg-gray-900/50 p-2 sm:p-3.5 text-center transition-all duration-200 ${
-                      active
-                        ? "border-white/30 ring-1 ring-white/20 bg-gray-900"
-                        : "border-gray-800/60 hover:border-gray-600 hover:bg-gray-900"
-                    }`}
-                    title={`Filtrar por ${GRAVEDAD[g].label}`}
-                  >
-                    <p className="text-lg sm:text-2xl font-black transition-transform duration-200 group-hover:scale-110" style={{ color: GRAVEDAD[g].color }}>
-                      {gravedadCounts[g] || 0}
-                    </p>
-                    <p className="text-[9px] sm:text-[11px] text-gray-500 mt-0.5 leading-tight">{GRAVEDAD[g].label}</p>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Noticias */}
-          <h2 className="text-base font-black uppercase tracking-[0.15em] text-white mb-5 border-b border-gray-800/60 pb-3">
-            Noticias y Registros
-          </h2>
-
-          {noticiasFiltradas.length > 0 ? (
-            <div className="space-y-3">
-              {noticiasFiltradas.map((n) => (
-                <NoticiaItem
-                  key={n.id}
-                  titulo={n.titulo}
-                  descripcion={n.descripcion}
-                  url={n.url}
-                  fuente={n.fuente}
-                  gravedad={n.gravedad}
-                  tipo={n.tipo}
-                  fechaNoticia={n.fechaNoticia}
-                />
+      <section className="mt-12">
+        <h2 className="titular text-3xl">Noticias de la campaña</h2>
+        {noticias.length > 0 ? (
+          <>
+            <p className="mt-3 max-w-2xl text-tinta-2">
+              Publicadas hasta diciembre de 2026. Un clasificador automático marca de qué etapa judicial habla cada nota: describe la
+              noticia, no a la persona, y puede equivocarse.
+            </p>
+            <div role="group" aria-label="Filtrar por etapa judicial" className="mt-5 flex flex-wrap gap-2">
+              <button type="button" className="ficha" aria-pressed={etapa === null} onClick={() => filtrar(null)}>
+                Todas ({noticias.length})
+              </button>
+              {ETAPAS.filter((e) => gravedadCounts[e]).map((e) => (
+                <button key={e} type="button" className="ficha" aria-pressed={etapa === e} title={GRAVEDAD[e].description} onClick={() => filtrar(e)}>
+                  {GRAVEDAD[e].label} ({gravedadCounts[e]})
+                </button>
               ))}
             </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-gray-700/60 p-10 text-center">
-              <p className="text-gray-500 text-sm">
-                {gravedadSeleccionada
-                  ? `No hay noticias para la gravedad ${GRAVEDAD[gravedadSeleccionada].label}${busqueda ? " con ese término de búsqueda" : ""}.`
-                  : busqueda
-                    ? "No hay noticias que coincidan con esa búsqueda."
-                    : "No se han encontrado noticias relevantes."}
-              </p>
-            </div>
-          )}
-        </div>
+            <label htmlFor="buscar-noticias" className="sr-only">Buscar en las noticias</label>
+            <input
+              id="buscar-noticias"
+              type="search"
+              value={busqueda}
+              onChange={(e) => {
+                setBusqueda(e.target.value);
+                setVisibles(POR_PAGINA);
+              }}
+              placeholder="Buscar en las noticias"
+              className="campo mt-4"
+            />
+            <p role="status" className="sr-only">{filtradas.length} noticias</p>
+            {filtradas.length > 0 ? (
+              <ul className="mt-2">
+                {filtradas.slice(0, visibles).map((n) => (
+                  <li key={n.id} className="border-t border-linea first:border-t-0">
+                    <NoticiaItem titulo={n.titulo} descripcion={n.descripcion} url={n.url} fuente={n.fuente} gravedad={n.gravedad} fechaNoticia={n.fechaNoticia} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-6 text-lg">Ninguna noticia coincide. Prueba con otra palabra o elige “Todas”.</p>
+            )}
+            {filtradas.length > visibles && (
+              <button type="button" className="boton-2 mt-4 max-sm:w-full" onClick={() => setVisibles((v) => v + POR_PAGINA)}>
+                Ver más noticias ({filtradas.length - visibles})
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="mt-3 text-lg text-tinta-2">No encontramos noticias sobre esta candidatura.</p>
+        )}
       </section>
     </div>
   );
-}
-
-function formatPct(n: number): string {
-  return n.toLocaleString("es-PE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { CandidatosList } from "@/components/CandidatosList";
+import { SinDatosEleccion } from "@/components/SinDatosEleccion";
 import { obtenerResumenMunicipal } from "@/lib/candidatos-resumen";
 import { getEleccion } from "@/lib/elecciones";
-import {
-  AMBITO_PROVINCIAL,
-  DISTRITOS_LIMA,
-  POSTULANTES_POR_AMBITO,
-  distritosConCandidatos,
-} from "@/lib/municipales";
-import { SinDatosEleccion } from "@/components/SinDatosEleccion";
+import { fechaLarga } from "@/lib/fecha";
+import { AMBITO_PROVINCIAL, DISTRITOS_LIMA, POSTULANTES_POR_AMBITO } from "@/lib/municipales";
+import { SITE_URL, SITE_NAME } from "@/lib/site";
 
 // La elección terminó y ya no hay tareas programadas: los datos no cambian solos.
 export const revalidate = 86400;
@@ -38,59 +34,38 @@ export const metadata: Metadata = {
 
 export default async function AlcaldesPage() {
   const candidatos = await obtenerResumenMunicipal(AMBITO_PROVINCIAL);
-  const conDatos = distritosConCandidatos();
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      <section className="py-12 px-4">
-        <div className="mx-auto max-w-7xl">
-          <h1 className="text-2xl sm:text-3xl font-black mb-2 text-white uppercase tracking-wider">
-            Alcaldía de Lima Metropolitana 2026
-          </h1>
-          <p className="text-gray-400 text-sm sm:text-base mb-6">
-            {candidatos.length} postulantes a la alcaldía provincial · elección del{" "}
-            {ELECCION.fecha}. Selecciona un candidato para ver sus noticias, denuncias
-            y sentencias.
-          </p>
+    <div className="contenedor py-10 sm:py-14">
+      <h1 className="titular text-4xl sm:text-5xl">Candidatos a la alcaldía de Lima 2026</h1>
+      <p className="mb-7 mt-4 max-w-2xl text-lg text-tinta-2">
+        Quienes postularon a Lima Metropolitana en la elección del {fechaLarga(ELECCION.fecha)}, con su plan oficial y las noticias de su campaña.
+      </p>
+      <p className="mb-8 flex flex-col gap-3 sm:flex-row">
+        <Link prefetch={false} href="/distrito/lima-metropolitana" className="boton">Ver quién ganó</Link>
+        <Link prefetch={false} href={ELECCION.versusPath} className="boton-2">Comparar dos candidaturas</Link>
+      </p>
 
-          {candidatos.length > 0 ? (
-            <CandidatosList candidatos={candidatos} basePath="/alcaldes" />
-          ) : (
-            <SinDatosEleccion />
-          )}
+      {candidatos.length > 0 ? <CandidatosList candidatos={candidatos} basePath="/alcaldes" /> : <SinDatosEleccion />}
 
-          <h2 className="mt-14 mb-3 text-lg sm:text-xl font-black text-white uppercase tracking-wider">
-            Por distrito
-          </h2>
-          <p className="text-gray-400 text-sm mb-5">
-            {conDatos.length} alcaldías distritales en elección. El Cercado se
-            gobierna desde la Municipalidad Metropolitana.
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-            {DISTRITOS_LIMA.map((d) => {
-              const total = POSTULANTES_POR_AMBITO.get(d.slug) ?? 0;
-              return (
-                <Link prefetch={false}
-                  key={d.slug}
-                  href={`/alcaldes/distrito/${d.slug}`}
-                  className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
-                    total > 0
-                      ? "border-gray-700 bg-gray-900/60 text-white hover:border-red-500/70"
-                      : "border-gray-800/70 bg-gray-900/30 text-gray-500 hover:border-gray-600"
-                  }`}
-                >
-                  <span className="truncate">{d.nombre}</span>
-                  {total > 0 && (
-                    <span className="shrink-0 rounded-full bg-gray-800 px-2 py-0.5 text-[10px] font-black tabular-nums text-gray-300">
-                      {total}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <h2 className="titular mt-16 text-3xl sm:text-4xl">Candidatos por distrito</h2>
+      <ul className="mt-5 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+        {DISTRITOS_LIMA.map((d) => {
+          const total = POSTULANTES_POR_AMBITO.get(d.slug) ?? 0;
+          return (
+            <li key={d.slug} className="border-t border-linea">
+              <Link
+                prefetch={false}
+                href={`/alcaldes/distrito/${d.slug}`}
+                className="group flex min-h-13 items-center justify-between gap-3 py-2"
+              >
+                <span className="font-semibold underline-offset-4 group-hover:underline">{d.nombre}</span>
+                {total > 0 && <span className="text-sm tabular-nums text-tinta-2">{total}</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

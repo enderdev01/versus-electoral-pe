@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { type GravedadKey } from "@/lib/candidatos";
 import { conteoStandingFor } from "@/lib/conteo-oficial";
 import { exitPollStandingFor } from "@/lib/exit-poll";
 import { CandidatoDetalleClient } from "@/components/CandidatoDetalleClient";
@@ -50,8 +49,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const zona = ambitoLabel(candidato.ambito);
-  const title = `${candidato.nombre} — Denuncias y Acusaciones`;
-  const description = `Registro de acusaciones, denuncias y sentencias de ${candidato.nombre} (${candidato.partido}), candidato a la alcaldía de ${zona} en 2026.`;
+  const title = `${candidato.nombre}: propuestas, noticias y denuncias`;
+  const description = `Plan de gobierno y noticias de campaña de ${candidato.nombre} (${candidato.partido}), que postuló a la alcaldía de ${zona} en 2026.`;
   const url = `${SITE_URL}/alcaldes/${slug}`;
 
   return {
@@ -61,8 +60,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: { title: `${title} | ${SITE_NAME}`, description, url },
   };
 }
-
-const ORDEN_GRAVEDAD: GravedadKey[] = ["MUY_PELIGROSO", "PELIGROSO", "MODERADO", "LEVE", "LIMPIO"];
 
 export default async function AlcaldeCandidatoPage({ params }: PageProps) {
   const { slug } = await params;
@@ -108,20 +105,11 @@ export default async function AlcaldeCandidatoPage({ params }: PageProps) {
     gravedadCounts[n.gravedad] = (gravedadCounts[n.gravedad] || 0) + 1;
   }
 
-  let peorGravedad: GravedadKey = "LIMPIO";
-  for (const g of ORDEN_GRAVEDAD) {
-    if (gravedadCounts[g]) {
-      peorGravedad = g;
-      break;
-    }
-  }
-
   const zona = ambitoLabel(candidato.ambito);
-  const planGobierno = await obtenerPlanGobierno(slug);
+  const metropolitana = !candidato.ambito || candidato.ambito === AMBITO_PROVINCIAL;
+  const conteo = conteoStandingFor(slug);
 
-  // Preselects the versus flow's ámbito; it only accepts ambito/prioridad, so
-  // the candidate itself can't be preselected (the user still picks both
-  // sides from that district's roster).
+  // Preselects this candidate and their ámbito in the versus flow.
   const validAmbitos = new Set(obtenerOpcionesMunicipales().map((option) => option.slug));
   let compareHref: string | undefined;
   if (candidato.ambito && validAmbitos.has(candidato.ambito)) {
@@ -150,14 +138,18 @@ export default async function AlcaldeCandidatoPage({ params }: PageProps) {
         slug={slug}
         nombre={candidato.nombre}
         partido={candidato.partido}
-        peorGravedad={peorGravedad}
+        postulacion={metropolitana ? "Alcaldía de Lima Metropolitana, 2026" : `Alcaldía de ${zona}, 2026`}
         gravedadCounts={gravedadCounts}
-        planGobierno={planGobierno}
-        basePath="/alcaldes"
+        planGobierno={obtenerPlanGobierno(slug)}
+        volver={
+          metropolitana
+            ? { href: "/alcaldes", texto: "Candidatos a Lima Metropolitana" }
+            : { href: `/alcaldes/distrito/${candidato.ambito}`, texto: `Candidatos de ${zona}` }
+        }
         compareHref={compareHref}
-        compareZonaLabel={zona}
+        seguimientoHref={conteo?.puesto === 1 ? `/distrito/${candidato.ambito}` : undefined}
         exitPoll={exitPollStandingFor(slug)}
-        conteo={conteoStandingFor(slug)}
+        conteo={conteo}
         noticias={candidato.noticias.map((n) => ({
           id: n.id,
           titulo: n.titulo,
@@ -165,7 +157,6 @@ export default async function AlcaldeCandidatoPage({ params }: PageProps) {
           url: n.url,
           fuente: n.fuente,
           gravedad: n.gravedad,
-          tipo: n.tipo,
           fechaNoticia: n.fechaNoticia?.toISOString() ?? null,
         }))}
       />

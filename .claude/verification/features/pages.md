@@ -1,18 +1,22 @@
 # Pages
 
-Run with `node scripts/control.mjs get <path>` (status, size) or `screenshot <path>` (picture). Observed on the dev server, 2026-11-13.
+Run with `node scripts/control.mjs get <path>` (status, size) or `screenshot <path>` (picture). Observed 2026-12-14.
 
 | Input | Expected output | Exit |
 | --- | --- | --- |
-| `screenshot` (no args) | `ok screenshot http://localhost:3000/ -> $TMPDIR/transparencia-electoral-screenshot.png`; page shows the header, the red ticker, "Resultados oficiales ONPE", the search box and the official count block | 0 |
+| `screenshot` (no args) | `ok screenshot http://localhost:3000/ -> $TMPDIR/transparencia-electoral-screenshot.png`; light page with the ballot-box logo, "Ya votaste. Ahora mira si cumplen.", a district select and a ballot card with three promises | 0 |
 | `screenshot /alcaldes --full-page --out <file>` | `ok screenshot http://localhost:3000/alcaldes -> <file>` | 0 |
 | `screenshot //x` | `FAIL route must be a path starting with a single "/"` | 1 |
-| `get /` | HTTP 200, text/html, about 430 KB | 0 |
-| `get /versus` | HTTP 200, about 70 KB | 0 |
-| `get /candidato` | HTTP 200, about 136 KB | 0 |
-| `get /alcaldes` | HTTP 200, about 238 KB | 0 |
-| `get /alcaldes/adelina-rivera-escudero` | HTTP 200, about 110 KB (any slug from `/api/candidatos`) | 0 |
-| `get /alcaldes/distrito/miraflores` | HTTP 200, about 91 KB | 0 |
+| `get /distrito/miraflores` | HTTP 200; 17 promises, 6 visible until "Ver las 17 promesas" | 0 |
+| `get /distrito/san-juan-de-lurigancho --expect "Margiori"` | HTTP 200, text found | 0 |
+| `get /distrito/lima-cercado` | HTTP 200; shows the Lima Metropolitana authority and says why | 0 |
+| `get /noticias` | HTTP 200; up to 60 headlines, 20 visible | 0 |
+| `get /preguntar`, `/a-ciegas`, `/elecciones`, `/guias` | HTTP 200 | 0 |
+| `get /versus` | HTTP 200 | 0 |
+| `get /candidato` | HTTP 200 | 0 |
+| `get /alcaldes` | HTTP 200 | 0 |
+| `get /alcaldes/adelina-rivera-escudero` | HTTP 200 (any slug from `/api/candidatos`) | 0 |
+| `get /alcaldes/distrito/miraflores` | HTTP 200 | 0 |
 | `get "/alcaldes/versus?ambito=lima-metropolitana"` | HTTP 200 | 0 |
 | `get /apoyanos --expect "Ko-fi"` | HTTP 200, text found | 0 |
 
@@ -20,8 +24,10 @@ Run with `node scripts/control.mjs get <path>` (status, size) or `screenshot <pa
 
 | Input | Observed |
 | --- | --- |
-| `get /alcaldes/zzz` | HTTP 404 |
-| `get /alcaldes/distrito/zzz` | HTTP 404 |
+| `get /distrito/zzz`, `/guias/zzz`, `/alcaldes/zzz`, `/alcaldes/distrito/zzz` | HTTP 404 |
+| `get /distrito/chorrillos` | HTTP 200; the winning list has no plan in our JNE cut and the page says so |
+| `get /distrito/el-agustino --expect "vacante"` | HTTP 200; no mayor proclaimed |
+| `/?distrito=comas` | Old shared link: the home opens with Comas selected |
 | `get /candidato/zzz` | HTTP 200, not 404: unknown presidential slug still renders a page. Look at the page before trusting the status |
 | `get "/alcaldes/versus?candidato=zzz"` | HTTP 200 |
 | `get /no-existe` | HTTP 404 |
@@ -29,6 +35,8 @@ Run with `node scripts/control.mjs get <path>` (status, size) or `screenshot <pa
 
 ## Notes
 
-- The home count block (`OfficialCount`) no longer polls: it renders the snapshot in `src/lib/conteo-oficial-data.json` committed with the build (PR 37).
+- Promise boxes come from `src/lib/seguimiento-data.json`, empty until there is evidence. A box is ticked only for `cumplida`.
+- Headlines are fetched from public RSS feeds when the home and `/noticias` regenerate (one hour). A feed that fails contributes nothing and the page still renders.
+- The chosen district lives in `localStorage` (`mi-distrito`), never on the server.
 - The Adsterra popunder (`Popunder`) loads only when built and served with `VERCEL_ENV=production`: on every route except `/apoyanos` until 2026-12-21 00:00 Lima time, then only on `/alcaldes*`. The route and date rule is `hasPopunder` in `src/lib/popunder.ts`.
 - `/local-admin/news-audit` answers 200 on loopback only; it is an operator tool, not a public feature. Do not exercise its POST/PATCH.

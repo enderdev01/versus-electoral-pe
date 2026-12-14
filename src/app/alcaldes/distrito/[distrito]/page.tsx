@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!d) return { title: "Distrito no encontrado" };
 
   const title = `Candidatos a alcalde de ${d.nombre} 2026`;
-  const description = `Candidatos a la alcaldía de ${d.nombre} en las elecciones municipales 2026, con su registro de acusaciones, denuncias y sentencias.`;
+  const description = `Candidatos a la alcaldía de ${d.nombre} en las elecciones municipales 2026, con sus propuestas oficiales y las noticias de su campaña.`;
   const url = `${SITE_URL}/alcaldes/distrito/${d.slug}`;
 
   return {
@@ -43,40 +43,30 @@ export default async function DistritoPage({ params }: PageProps) {
   const candidatos = await obtenerResumenMunicipal(d.slug);
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      <section className="py-12 px-4">
-        <div className="mx-auto max-w-7xl">
-          <Link prefetch={false}
-            href="/alcaldes"
-            className="text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-gray-300"
-          >
-            ← Todos los distritos
-          </Link>
-          <h1 className="mt-3 text-2xl sm:text-3xl font-black mb-2 text-white uppercase tracking-wider">
-            {d.sinAlcaldiaPropia ? d.nombre : `Alcaldía de ${d.nombre} 2026`}
-          </h1>
-          <p className="text-gray-400 text-sm sm:text-base mb-6">
-            {d.sinAlcaldiaPropia
-              ? "Este distrito vota por la alcaldía provincial de Lima."
-              : `${candidatos.length} candidatos a alcalde distrital de ${d.nombre}.`}
-          </p>
+    <div className="contenedor py-8 sm:py-12">
+      <Link prefetch={false} href="/alcaldes" className="enlace inline-flex min-h-11 items-center">Todos los distritos</Link>
+      <h1 className="titular mt-3 text-4xl sm:text-5xl">
+        {d.sinAlcaldiaPropia ? d.nombre : `Candidatos a alcalde de ${d.nombre} 2026`}
+      </h1>
 
-          {d.sinAlcaldiaPropia ? (
-            <SinDatosEleccion
-              titulo="El Cercado no elige alcalde distrital"
-              detalle="Lima (Cercado) lo administra la Municipalidad Metropolitana de Lima: sus votantes eligen la alcaldía provincial."
-              ctaHref="/alcaldes"
-              ctaLabel="Ver candidatos a Lima Metropolitana"
-            />
-          ) : candidatos.length > 0 ? (
-            <CandidatosList candidatos={candidatos} basePath="/alcaldes" />
-          ) : (
-            <SinDatosEleccion
-              detalle={`Todavía no hay candidatos inscritos cargados para ${d.nombre}. Los publicaremos cuando el JNE difunda las listas.`}
-            />
-          )}
+      {d.sinAlcaldiaPropia ? (
+        <div className="mt-7">
+          <SinDatosEleccion
+            titulo="El Cercado no elige alcalde distrital"
+            detalle="Lo administra la Municipalidad Metropolitana de Lima: sus votantes eligen la alcaldía provincial."
+            ctaHref="/alcaldes"
+            ctaLabel="Ver candidatos a Lima Metropolitana"
+          />
         </div>
-      </section>
+      ) : (
+        <>
+          <p className="my-7 flex flex-col gap-3 sm:flex-row">
+            <Link prefetch={false} href={`/distrito/${d.slug}`} className="boton">Ver quién ganó</Link>
+            <Link prefetch={false} href={`/alcaldes/versus?ambito=${d.slug}`} className="boton-2">Comparar dos candidaturas</Link>
+          </p>
+          {candidatos.length > 0 ? <CandidatosList candidatos={candidatos} basePath="/alcaldes" /> : <SinDatosEleccion />}
+        </>
+      )}
     </div>
   );
 }
