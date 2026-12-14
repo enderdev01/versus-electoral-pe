@@ -45,7 +45,8 @@ export default async function GuiaPage({ params }: PageProps) {
   };
 
   return (
-    <article className="contenedor max-w-3xl py-8 sm:py-12">
+    // El texto se queda en un ancho cómodo de leer, pero arranca donde empiezan todas las páginas.
+    <article className="contenedor py-8 *:max-w-3xl sm:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos) }} />
       <Link prefetch={false} href="/guias" className="enlace inline-flex min-h-11 items-center">Todas las guías</Link>
       <h1 className="titular mt-3 text-4xl sm:text-5xl">{guia.titulo}</h1>

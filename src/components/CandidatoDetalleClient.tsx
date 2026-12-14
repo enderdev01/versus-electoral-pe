@@ -84,7 +84,7 @@ export function CandidatoDetalleClient({
   }
 
   return (
-    <div className="contenedor max-w-4xl py-8 sm:py-12">
+    <div className="contenedor py-8 sm:py-12">
       <Link prefetch={false} href={volver.href} className="enlace inline-flex min-h-11 items-center">{volver.texto}</Link>
 
       <div className="mt-3 flex items-start gap-4 sm:items-center sm:gap-6">

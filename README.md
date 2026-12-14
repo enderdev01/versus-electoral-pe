@@ -11,7 +11,7 @@
 | `/distrito/[distrito]` | Quién gobierna desde 2027, qué prometió en su plan oficial y qué casillas ya se marcaron |
 | `/preguntar` | Buscar con palabras propias en 7,020 propuestas; la IA resume y cita cada fuente |
 | `/a-ciegas` | Elegir entre propuestas reales sin ver de quién son |
-| `/noticias` | Titulares del día de cuatro medios, con enlace a la nota |
+| `/noticias` | Noticias del día de cuatro medios: titular, bajada breve y enlace a la nota |
 | `/guias` | Pedir información, revocatoria, quién asume, quién organiza las elecciones |
 | `/elecciones` | Archivo 2026: candidatos, planes, noticias, comparadores y resultados |
 

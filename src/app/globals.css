@@ -436,42 +436,9 @@
   animation: entrar 360ms var(--ease-salida) var(--retraso, 0ms) backwards;
 }
 
-/* Piezas de las demostraciones. */
-.barra-corre {
-  animation: llenar linear both;
-}
-
-/* El texto y el cursor avanzan con los mismos saltos, uno por letra. */
-.escribir > span {
-  display: block;
-  animation: escribir 850ms steps(var(--letras)) both;
-}
-
-.escribir::after {
-  content: "";
-  position: absolute;
-  inset: 0.125rem 0;
-  border-right: 2px solid var(--color-rojo);
-  animation: cursor 850ms steps(var(--letras)) both;
-}
-
-/* El color recorre las palabras halladas, como un resaltador. */
-.barrer mark {
+/* En la demostración el color recorre las palabras halladas: como degradado, su ancho se puede animar. */
+.barrido mark {
   background: linear-gradient(var(--color-rojo-claro), var(--color-rojo-claro)) no-repeat 0 / 100% 100%;
-  animation: barrer 420ms var(--ease-salida) 320ms backwards;
-}
-
-/* Una cita nace a la vez en el resumen y en la tarjeta de la que sale. */
-.brotar {
-  animation: brotar 380ms var(--ease-salida) backwards;
-}
-
-.barajar {
-  animation: barajar 520ms cubic-bezier(0.77, 0, 0.175, 1);
-}
-
-.puntero-pulsa {
-  animation: pulsar 260ms var(--ease-salida);
 }
 
 /* A quien se llega desde una cita [n], se le reconoce por un momento. */
@@ -502,52 +469,6 @@
   from {
     opacity: 0;
     transform: translateY(8px);
-  }
-}
-
-@keyframes llenar {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes escribir {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes cursor {
-  from {
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes barrer {
-  from {
-    background-size: 0 100%;
-  }
-}
-
-@keyframes brotar {
-  45% {
-    scale: 1.35;
-  }
-}
-
-/* --lado: 1 o -1, para que las dos tarjetas se crucen. */
-@keyframes barajar {
-  45% {
-    transform: translateX(calc(var(--lado) * 14px)) rotate(calc(var(--lado) * 1.6deg)) scale(0.97);
-  }
-}
-
-@keyframes pulsar {
-  40% {
-    scale: 0.82;
   }
 }
 

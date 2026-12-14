@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DemoCiegas } from "@/components/DemoCiegas";
 import { VersusACiegas } from "@/components/VersusACiegas";
-import { rondaDeMuestra } from "@/lib/a-ciegas";
+import { rondasDeMuestra } from "@/lib/a-ciegas";
 import { autoridades } from "@/lib/autoridades";
 import { SITE_URL } from "@/lib/site";
 
@@ -16,12 +16,12 @@ export const metadata: Metadata = {
 };
 
 export default function ACiegasPage() {
-  const duelo = rondaDeMuestra();
+  const rondas = rondasDeMuestra();
   return (
     <VersusACiegas lugares={[...autoridades().values()].map((a) => ({ slug: a.ambito, lugar: a.lugar }))}>
-      {duelo && (
-        <section aria-label="Cómo se juega" className="min-w-0 rounded-2xl bg-cedula p-4 sm:p-6">
-          <DemoCiegas duelo={duelo} />
+      {rondas.length > 0 && (
+        <section aria-label="Cómo se juega" className="min-w-0 overflow-x-clip rounded-2xl bg-cedula p-4 sm:p-6">
+          <DemoCiegas rondas={rondas} />
         </section>
       )}
     </VersusACiegas>

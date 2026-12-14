@@ -42,7 +42,7 @@ export function ResumenIA({ pregunta, ids }: { pregunta: string; ids: number[] }
   return (
     <section aria-labelledby="resumen-ia" className="aparecer mb-10 rounded-xl bg-cedula p-5 sm:p-6">
       <h2 id="resumen-ia" className="text-xl font-bold">Resumen con IA</h2>
-      <div aria-live="polite" aria-busy={estado === "pensando" || estado === "escribiendo"} className="mt-2 min-h-[5.5rem] text-lg leading-relaxed">
+      <div aria-live="polite" aria-busy={estado === "pensando" || estado === "escribiendo"} className="mt-2 max-w-3xl min-h-[5.5rem] text-lg leading-relaxed">
         {estado === "pensando" ? (
           <>
             <span className="sr-only">Leyendo {ids.length} propuestas…</span>

@@ -7,7 +7,7 @@ import { crearBuscador, detectarLugar, resaltar } from "../src/lib/buscador";
 import { buscarPropuestas, indiceJson } from "../src/lib/buscar-propuestas";
 import { HITOS, proximosHitos } from "../src/lib/calendario";
 import { ELECCIONES, eleccionVigente } from "../src/lib/elecciones";
-import { diaEnLima, diasHasta, fechaCorta, fechaLarga } from "../src/lib/fecha";
+import { diaEnLima, diasHasta, fechaConDia, fechaCorta, fechaLarga } from "../src/lib/fecha";
 import { GUIAS } from "../src/lib/guias";
 import { crearLimite } from "../src/lib/limite";
 import { DISTRITOS_LIMA } from "../src/lib/municipales";
@@ -17,6 +17,7 @@ import { leerPedidoResumen, leerPregunta } from "../src/lib/pregunta";
 import { armarMensaje, resumirConIA, tramosConCita } from "../src/lib/resumen-ia";
 import { ETIQUETA_ESTADO, SEGUIMIENTO, estadoInicial } from "../src/lib/seguimiento";
 import { metaLegible } from "../src/lib/temas-plan";
+import { bajadaDe, titularSinMedio } from "../src/lib/texto-noticia";
 import { leerCanal, ordenarTitulares, temaDe } from "../src/lib/titulares";
 
 /** Azar repetible para las partidas. */
@@ -284,13 +285,28 @@ test("RSS items are decoded and links outside the outlet are dropped", () => {
   assert.deepEqual(leerCanal(item("Lluvia en Piura", "https://elcomercio.pe/d"), { ...CANAL, soloMunicipios: true }), []);
 });
 
+test("a news summary says more than its headline, in whole sentences", () => {
+  const titulo = "Ministro Dyer confirma cifra de recuperados del dengue";
+  const primera = "Durante el foro, el ministro dio la cifra de 1.236 personas, según el Dr. Pérez.";
+  assert.equal(bajadaDe(`<![CDATA[${primera} ]]>`, titulo), primera);
+  assert.equal(bajadaDe(`${primera} La otra frase cabe.`, titulo), `${primera} La otra frase cabe.`);
+  assert.equal(bajadaDe(`${primera} ${"Sobra ".repeat(60)}.`, titulo), primera);
+  assert.equal(bajadaDe(`${primera} El ministro anunció cuatro medi...`, titulo), primera);
+  assert.equal(bajadaDe("Diputados interpelan hoy al ministro\n &lt;img src=&quot;x&quot; /&gt;", titulo), "Diputados interpelan hoy al ministro");
+  assert.equal(bajadaDe(`${titulo}&nbsp;&nbsp;La República`, titulo), null);
+  assert.equal(bajadaDe("Sin descripción disponible", titulo), null);
+  assert.equal(titularSinMedio("Keiko viaja a Japón - La República", "La República"), "Keiko viaja a Japón");
+  assert.equal(titularSinMedio("Basta - X", "X/@alguien"), "Basta");
+  assert.equal(titularSinMedio("Elección - segunda vuelta", "Correo"), "Elección - segunda vuelta");
+});
+
 test("headlines are grouped by topic, newest first, without duplicates or old news", () => {
   assert.equal(temaDe("JNE convoca a elección"), "elecciones");
   assert.equal(temaDe("Cámara de Diputados rechaza censura al canciller"), "congreso");
   assert.equal(temaDe("Una crónica"), "politica");
   const ahora = Date.parse("2026-12-14T12:00:00Z");
   const t = (titulo: string, publicado: string) =>
-    ({ titulo, url: `https://x/${titulo}`, medio: "X", publicado: Date.parse(publicado), tema: "politica" }) as const;
+    ({ titulo, bajada: null, url: `https://x/${titulo}`, medio: "X", publicado: Date.parse(publicado), tema: "politica" }) as const;
   assert.deepEqual(
     ordenarTitulares(
       [t("A", "2026-12-13T10:00:00Z"), t("B", "2026-12-14T10:00:00Z"), t("a", "2026-12-12T10:00:00Z"), t("C", "2026-02-14T10:00:00Z")],
@@ -305,6 +321,7 @@ test("dates read in Lima time", () => {
   assert.equal(fechaLarga("2027-01-01"), "1 de enero de 2027");
   assert.equal(fechaCorta(Date.parse("2026-12-14T03:57:00Z")), "13 dic, 22:57");
   assert.equal(diasHasta("2027-01-01", Date.parse("2026-12-14T15:00:00Z")), 18);
+  assert.equal(fechaConDia("2026-12-14"), "Lunes 14 de diciembre");
 });
 
 test("calendar is ordered and hides what already happened", () => {

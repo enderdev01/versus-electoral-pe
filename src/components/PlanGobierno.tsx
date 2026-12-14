@@ -20,7 +20,7 @@ export function PlanGobierno({ plan, initialDimension }: { plan: PlanGobiernoVie
             </summary>
             <ul className="pb-4">
               {propuestas.map((p) => (
-                <li key={p.jneId} className="border-t border-linea py-4">
+                <li key={p.jneId} className="border-t border-linea py-4 *:max-w-3xl">
                   <p className="font-semibold leading-snug">{p.objetivo}</p>
                   <dl className="mt-2 space-y-1.5 text-tinta-2">
                     {p.meta && (

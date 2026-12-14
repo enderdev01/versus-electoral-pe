@@ -19,30 +19,32 @@ export const metadata: Metadata = {
 
 const EJEMPLOS = ["recojo de basura", "cámaras de seguridad", "parques para niños", "apoyo al deporte", "ciclovías seguras"];
 
-/** Cada día otra búsqueda en otro distrito, para que la demostración no muestre siempre a las mismas personas. */
-async function ejemploDelDia(ambitos: string[]) {
+/** Cada día empieza con otra búsqueda en otro distrito, para que la demostración no muestre siempre a las mismas personas. */
+async function ejemplosDelDia(ambitos: string[]) {
   const dia = Math.floor(Date.now() / 86_400_000);
-  const pregunta = EJEMPLOS[dia % EJEMPLOS.length];
-  for (let i = 0; i < ambitos.length; i++) {
-    const hallazgo = buscarPropuestas(pregunta, { ambito: ambitos[(dia + i) % ambitos.length], limite: 3 });
-    if (hallazgo.fuentes.length === 3) return { pregunta, ...hallazgo };
-  }
-  return { pregunta, ...buscarPropuestas(pregunta, { limite: 3 }) };
+  return EJEMPLOS.map((_, n) => {
+    const pregunta = EJEMPLOS[(dia + n) % EJEMPLOS.length];
+    for (let i = 0; i < ambitos.length; i++) {
+      const hallazgo = buscarPropuestas(pregunta, { ambito: ambitos[(dia + n * 7 + i) % ambitos.length], limite: 3 });
+      if (hallazgo.fuentes.length === 3) return { pregunta, ...hallazgo };
+    }
+    return { pregunta, ...buscarPropuestas(pregunta, { limite: 3 }) };
+  });
 }
 
 export default async function PreguntarPage() {
   const lugares = [...autoridades().values()].map((a) => ({ slug: a.ambito, lugar: a.lugar, conPlan: a.plan !== null }));
-  const ejemplo = await ejemploDelDia(lugares.map((l) => l.slug));
+  const ejemplos = await ejemplosDelDia(lugares.map((l) => l.slug));
   return (
-    <div className="contenedor max-w-4xl py-10">
+    <div className="contenedor py-10 sm:py-14">
       <h1 className="titular text-4xl sm:text-5xl">Pregúntale a los planes</h1>
       <p className="mt-3 max-w-2xl text-lg text-tinta-2">
         Escribe un tema como lo dirías en la calle. Buscamos en las 7,020 propuestas que los candidatos a alcalde registraron en el JNE.
       </p>
       <Suspense fallback={<FormularioEnEspera />}>
         <Preguntar lugares={lugares} urlIndice={urlIndice()} conIA={hayIA()}>
-          <section aria-labelledby="como-responde" className="mt-7">
-            <DemoPreguntar titulo={<h2 id="como-responde" className="titular text-2xl">Así te responde</h2>} {...ejemplo} />
+          <section aria-labelledby="como-responde" className="mt-4">
+            <DemoPreguntar titulo={<h2 id="como-responde" className="titular text-2xl">Así te responde</h2>} ejemplos={ejemplos} />
           </section>
         </Preguntar>
       </Suspense>

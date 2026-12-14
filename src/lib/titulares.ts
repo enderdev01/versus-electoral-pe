@@ -1,13 +1,16 @@
 import { normalize } from "./normalize";
+import { aTexto, bajadaDe } from "./texto-noticia";
 
 /**
  * Titulares del día desde los canales RSS públicos de los medios. No hay tarea
  * programada ni base de datos: /noticias y la portada los piden al regenerarse.
- * Solo se guarda titular, medio, hora y enlace; la nota se lee en su medio.
+ * Solo se toma titular, bajada breve, medio, hora y enlace; la nota y sus fotos se ven en su medio.
  */
 
 export interface Titular {
   titulo: string;
+  /** Una o dos frases del propio medio que explican el titular. */
+  bajada: string | null;
   url: string;
   medio: string;
   publicado: number;
@@ -72,23 +75,6 @@ export function temaDe(titulo: string): Tema {
   return PALABRAS_TEMA.find(([, patron]) => patron.test(t))?.[0] ?? "politica";
 }
 
-const ENTIDADES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-
-function aTexto(crudo: string): string {
-  return crudo
-    .replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (todo, dec, hex, nombre) => {
-      if (dec || hex) {
-        const punto = dec ? Number(dec) : parseInt(hex, 16);
-        return punto > 0 && punto <= 0x10ffff ? String.fromCodePoint(punto) : "";
-      }
-      return ENTIDADES[nombre.toLowerCase()] ?? todo;
-    })
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 function etiqueta(item: string, nombre: string): string {
   return aTexto(item.match(new RegExp(`<${nombre}[^>]*>([\\s\\S]*?)</${nombre}>`))?.[1] ?? "");
 }
@@ -116,7 +102,7 @@ export function leerCanal(xml: string, canal: Pick<Canal, "medio" | "dominio" | 
     const publicado = Math.min(anunciado, finDelDia || anunciado);
     const tema = temaDe(titulo);
     if (canal.soloMunicipios && tema !== "municipios") return [];
-    return [{ titulo, url, medio: canal.medio, publicado, tema }];
+    return [{ titulo, bajada: bajadaDe(etiqueta(item, "description"), titulo), url, medio: canal.medio, publicado, tema }];
   });
 }
 

@@ -54,10 +54,16 @@ function elegibles(candidato: CandidatoMunicipal, dimension: string, largoMax: n
   );
 }
 
-/** Una ronda real al azar para la demostración; solo evita las que no se alcanzan a leer en dos segundos. */
-export function rondaDeMuestra(): Ronda | undefined {
-  const rondas = repartir();
-  return rondas.find((r) => r.opciones.every((o) => o.objetivo.length <= 130)) ?? rondas[0];
+/** Tres rondas reales al azar para la demostración, con propuestas que caben enteras en una tarjeta chica. */
+export function rondasDeMuestra(): Ronda[] {
+  const cortas = new Map<number, Ronda>();
+  for (let intento = 0; intento < 20 && cortas.size < 3; intento++) {
+    for (const ronda of repartir()) {
+      const repetida = [...cortas.values()].some((r) => r.opciones.some((o) => ronda.opciones.some((p) => p.id === o.id)));
+      if (!repetida && cortas.size < 3 && ronda.opciones.every((o) => o.objetivo.length <= 115)) cortas.set(ronda.opciones[0].id, ronda);
+    }
+  }
+  return [...cortas.values()];
 }
 
 /**

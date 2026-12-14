@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 
 export default function GuiasPage() {
   return (
-    <div className="contenedor max-w-4xl py-10 sm:py-14">
+    <div className="contenedor py-10 sm:py-14">
       <h1 className="titular text-4xl sm:text-5xl">Guías</h1>
       <p className="mt-4 max-w-2xl text-lg text-tinta-2">Lo que puedes hacer después de votar, explicado en dos minutos y con su fuente legal.</p>
-      <ul className="mt-6">
+      <ul className="mt-8 grid gap-x-12 md:grid-cols-2">
         {GUIAS.map((g) => (
           <li key={g.slug} className="border-t border-linea">
             <Link prefetch={false} href={`/guias/${g.slug}`} className="group block py-6">

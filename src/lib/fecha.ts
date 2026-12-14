@@ -19,6 +19,19 @@ export function fechaLarga(fecha: string): string {
   return `${dia} de ${MESES[mes - 1]} de ${anio}`;
 }
 
+const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+/** "Lunes 14 de diciembre", desde AAAA-MM-DD. */
+export function fechaConDia(fecha: string): string {
+  const d = new Date(fecha);
+  return `${DIAS[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`;
+}
+
+/** "03:57", en Lima. */
+export function horaEnLima(instante: number): string {
+  return enLima(instante).toISOString().slice(11, 16);
+}
+
 /** AAAA-MM-DD del instante dado, en Lima. */
 export function diaEnLima(instante: number): string {
   return enLima(instante).toISOString().slice(0, 10);
@@ -27,8 +40,7 @@ export function diaEnLima(instante: number): string {
 /** "14 dic, 03:57" */
 export function fechaCorta(instante: number): string {
   const d = enLima(instante);
-  const hora = d.toISOString().slice(11, 16);
-  return `${d.getUTCDate()} ${MESES[d.getUTCMonth()].slice(0, 3)}, ${hora}`;
+  return `${d.getUTCDate()} ${MESES[d.getUTCMonth()].slice(0, 3)}, ${horaEnLima(instante)}`;
 }
 
 /** "14 dic 2026" para las noticias del archivo, guardadas como medianoche UTC; null si no tienen fecha. */

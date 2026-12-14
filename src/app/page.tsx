@@ -4,7 +4,7 @@ import { DemoCiegas } from "@/components/DemoCiegas";
 import { Hitos } from "@/components/Hitos";
 import { ListaTitulares } from "@/components/ListaTitulares";
 import { PortadaDistrito, type CedulaPortada } from "@/components/PortadaDistrito";
-import { rondaDeMuestra } from "@/lib/a-ciegas";
+import { rondasDeMuestra } from "@/lib/a-ciegas";
 import { autoridades } from "@/lib/autoridades";
 import { proximosHitos } from "@/lib/calendario";
 import { ELECCIONES, eleccionVigente } from "@/lib/elecciones";
@@ -52,7 +52,7 @@ export default async function Home() {
   const opciones = cedulas();
   const vigente = eleccionVigente(ahora);
   const faltan = diasHasta(PERIODO.inicio, ahora);
-  const duelo = rondaDeMuestra();
+  const rondas = rondasDeMuestra();
 
   return (
     <>
@@ -79,8 +79,9 @@ export default async function Home() {
         </PortadaDistrito>
       </section>
 
-      {duelo && (
-        <section className="bg-cedula">
+      {rondas.length > 0 && (
+        // Las tarjetas de la demostración entran desde los lados: sin el recorte ensanchan la página en el teléfono.
+        <section className="overflow-x-clip bg-cedula">
           <div className="contenedor grid gap-8 py-14 sm:py-20 lg:grid-cols-[1fr_1.6fr] lg:items-center lg:gap-14">
             <div>
               <h2 className="titular text-4xl sm:text-5xl">Versus a ciegas</h2>
@@ -89,7 +90,7 @@ export default async function Home() {
               </p>
               <Link prefetch={false} href="/a-ciegas" className="boton mt-6 max-sm:w-full">Jugar</Link>
             </div>
-            <DemoCiegas duelo={duelo} />
+            <DemoCiegas rondas={rondas} />
           </div>
         </section>
       )}
@@ -131,7 +132,7 @@ export default async function Home() {
             <h2 className="titular text-3xl sm:text-4xl">Lo último en política</h2>
             {titulares.length > 0 ? (
               <>
-                <ListaTitulares titulares={titulares.slice(0, 6)} />
+                <ListaTitulares titulares={titulares.slice(0, 4)} />
                 <Link prefetch={false} href="/noticias" className="enlace mt-4 inline-flex min-h-11 items-center">Ver todas las noticias</Link>
               </>
             ) : (

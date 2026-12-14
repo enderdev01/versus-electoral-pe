@@ -141,7 +141,7 @@ function Mesa({ ronda, numero, total, alElegir }: { ronda: Ronda; numero: number
   }, [marcada]);
 
   return (
-    <div className="contenedor max-w-5xl py-8 sm:py-12">
+    <div className="contenedor py-8 sm:py-12">
       <div className="flex items-center gap-1.5" aria-hidden="true">
         {Array.from({ length: total }, (_, i) => (
           <Casilla key={i} marcada={i < numero - 1} className="size-6" />
@@ -185,7 +185,7 @@ function Resultado({ rondas, elegidas, lugar, otraVez }: { rondas: Ronda[]; eleg
   const favorito = masMarcado(rondas, elegidas);
 
   return (
-    <div className="contenedor max-w-4xl py-8 sm:py-12">
+    <div className="contenedor py-8 sm:py-12">
       <h1 ref={titulo} tabIndex={-1} className="titular text-4xl outline-none sm:text-5xl">
         {favorito
           ? `${favorito.veces} de las ${rondas.length} que marcaste son de ${favorito.candidato.nombre}`

@@ -306,7 +306,7 @@ function Lista({ hallazgo: { fuentes, terminos }, invitar }: { hallazgo: Hallazg
         {fuentes.map((f, i) => (
           <li key={f.id} id={`fuente-${i + 1}`} className="fuente flex scroll-mt-24 gap-4 border-t border-linea py-5">
             <span className="w-6 shrink-0 text-right font-bold tabular-nums text-tinta-2">{i + 1}</span>
-            <div className="min-w-0">
+            <div className="min-w-0 max-w-3xl">
               <TextoPlegable texto={f.objetivo} terminos={terminos} className="text-lg font-semibold leading-snug" />
               {f.meta && <p className="mt-1.5 text-tinta-2">Meta: <Resaltado texto={f.meta} terminos={terminos} /></p>}
               <p className="mt-2">

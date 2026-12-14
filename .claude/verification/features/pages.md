@@ -10,7 +10,7 @@ Run with `node scripts/control.mjs get <path>` (status, size) or `screenshot <pa
 | `get /distrito/miraflores` | HTTP 200; 17 promises, 6 visible until "Ver las 17 promesas" | 0 |
 | `get /distrito/san-juan-de-lurigancho --expect "Margiori"` | HTTP 200, text found | 0 |
 | `get /distrito/lima-cercado` | HTTP 200; shows the Lima Metropolitana authority and says why | 0 |
-| `get /noticias` | HTTP 200; up to 60 headlines, 20 visible | 0 |
+| `get /noticias` | HTTP 200; up to 60 headlines with a short summary, grouped by day, 15 visible | 0 |
 | `get /preguntar`, `/a-ciegas`, `/elecciones`, `/guias` | HTTP 200 | 0 |
 | `get /versus` | HTTP 200 | 0 |
 | `get /candidato` | HTTP 200 | 0 |

@@ -21,10 +21,11 @@ async function ahoraAlRegenerar(): Promise<number> {
 export default async function NoticiasPage() {
   const [titulares, ahora] = await Promise.all([obtenerTitulares(), ahoraAlRegenerar()]);
   return (
-    <div className="contenedor max-w-4xl py-10 sm:py-14">
+    <div className="contenedor py-10 sm:py-14">
       <h1 className="titular text-4xl sm:text-5xl">Noticias</h1>
       <p className="mt-4 max-w-2xl text-lg text-tinta-2">
-        Lo que publican El Comercio, Correo, La República y Perú21, junto y sin repetidos. Cada titular abre la nota en su medio.
+        Qué pasa en la política peruana, contado por El Comercio, Correo, La República y Perú21. Aquí ves lo esencial; la nota completa
+        se abre en su medio.
       </p>
       {titulares.length > 0 ? (
         <NoticiasPorTema titulares={titulares} />
