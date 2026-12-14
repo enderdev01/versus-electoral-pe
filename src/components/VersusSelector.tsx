@@ -201,7 +201,7 @@ export function VersusSelector() {
     <div className="contenedor py-10 sm:py-14">
       <h1 className="titular text-4xl sm:text-5xl">Compara dos candidatos presidenciales</h1>
       <p className="mt-4 max-w-2xl text-lg text-tinta-2">
-        Elige dos personas y mira lado a lado qué publicó la prensa sobre cada una. La etapa judicial la asigna un
+        Elige dos personas y mira lado a lado las noticias y publicaciones que reunimos sobre cada una. La etapa judicial la asigna un
         clasificador automático: describe la noticia, no a la persona.
       </p>
 

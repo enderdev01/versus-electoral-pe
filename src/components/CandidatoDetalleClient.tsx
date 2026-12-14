@@ -14,7 +14,10 @@ import { PlanGobierno } from "./PlanGobierno";
 
 const ETAPAS = Object.keys(GRAVEDAD) as GravedadKey[];
 
-/** Hay fichas con 200 notas: se muestran de a pocas. */
+/** Tope con el que las páginas piden noticias a la base; hay candidatos con miles. */
+const LIMITE_FICHA = 200;
+
+/** Se muestran de a pocas. */
 const POR_PAGINA = 12;
 
 interface NoticiaView {
@@ -123,12 +126,13 @@ export function CandidatoDetalleClient({
         {noticias.length > 0 ? (
           <>
             <p className="mt-3 max-w-2xl text-tinta-2">
-              Publicadas hasta diciembre de 2026. Un clasificador automático marca de qué etapa judicial habla cada nota: describe la
+              {noticias.length >= LIMITE_FICHA ? `Las ${LIMITE_FICHA} más recientes hasta diciembre de 2026. ` : "Publicadas hasta diciembre de 2026. "}
+              Un clasificador automático marca de qué etapa judicial habla cada nota: describe la
               noticia, no a la persona, y puede equivocarse.
             </p>
             <div role="group" aria-label="Filtrar por etapa judicial" className="mt-5 flex flex-wrap gap-2">
               <button type="button" className="ficha" aria-pressed={etapa === null} onClick={() => filtrar(null)}>
-                Todas ({noticias.length})
+                {noticias.length >= LIMITE_FICHA ? "Recientes" : "Todas"} ({noticias.length})
               </button>
               {ETAPAS.filter((e) => gravedadCounts[e]).map((e) => (
                 <button key={e} type="button" className="ficha" aria-pressed={etapa === e} title={GRAVEDAD[e].description} onClick={() => filtrar(e)}>
@@ -158,7 +162,7 @@ export function CandidatoDetalleClient({
                 ))}
               </ul>
             ) : (
-              <p className="mt-6 text-lg">Ninguna noticia coincide. Prueba con otra palabra o elige “Todas”.</p>
+              <p className="mt-6 text-lg">Ninguna noticia coincide. Prueba con otra palabra o quita el filtro.</p>
             )}
             {filtradas.length > visibles && (
               <button type="button" className="boton-2 mt-4 max-sm:w-full" onClick={() => setVisibles((v) => v + POR_PAGINA)}>

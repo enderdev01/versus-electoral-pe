@@ -5,7 +5,7 @@ import { VersusSelector } from "@/components/VersusSelector";
 export const metadata: Metadata = {
   title: "Compara candidatos presidenciales 2026",
   description:
-    "Elige dos candidatos presidenciales del Perú 2026 y compara lado a lado lo que publicó la prensa sobre sus sentencias, acusaciones e investigaciones.",
+    "Elige dos candidatos presidenciales del Perú 2026 y compara lado a lado las noticias de su campaña, ordenadas por la etapa judicial de la que habla cada una.",
   alternates: {
     canonical: `${SITE_URL}/versus`,
     languages: {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `Compara candidatos presidenciales 2026 | ${SITE_NAME}`,
     description:
-      "Elige dos candidatos presidenciales del Perú 2026 y compara lado a lado lo que publicó la prensa.",
+      "Elige dos candidatos presidenciales del Perú 2026 y compara lado a lado las noticias de su campaña.",
     url: `${SITE_URL}/versus`,
   },
 };

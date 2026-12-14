@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 interface Seccion {
   href: string;
@@ -77,8 +78,28 @@ export function NavegacionCabecera() {
   );
 }
 
+/**
+ * Safari deja el anillo de foco en un <select> después de tocarlo. Se marca si
+ * lo último fue un toque; globals.css lo usa y el teclado conserva su anillo.
+ */
+function useUltimoToque() {
+  useEffect(() => {
+    const raiz = document.documentElement;
+    // touchstart y no pointerdown: Safari no avisa con pointerdown al abrir un <select>.
+    const alTocar = () => raiz.setAttribute("data-toque", "");
+    const alTeclear = () => raiz.removeAttribute("data-toque");
+    addEventListener("touchstart", alTocar, { capture: true, passive: true });
+    addEventListener("keydown", alTeclear, { capture: true });
+    return () => {
+      removeEventListener("touchstart", alTocar, { capture: true });
+      removeEventListener("keydown", alTeclear, { capture: true });
+    };
+  }, []);
+}
+
 /** Barra inferior del teléfono: las cinco secciones al alcance del pulgar. */
 export function NavegacionMovil() {
+  useUltimoToque();
   const pathname = usePathname() ?? "/";
   return (
     <nav

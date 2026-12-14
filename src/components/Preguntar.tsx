@@ -28,7 +28,14 @@ async function pedirJson<T>(url: string, signal: AbortSignal): Promise<T> {
 }
 
 /** La URL manda: ?q=, ?distrito= y ?ganadores=1. Así cada respuesta se puede compartir. */
-export function Preguntar({ lugares }: { lugares: Array<{ slug: string; lugar: string }> }) {
+interface Lugar {
+  slug: string;
+  lugar: string;
+  /** Tenemos el plan de la lista que ganó ahí. */
+  conPlan: boolean;
+}
+
+export function Preguntar({ lugares }: { lugares: Lugar[] }) {
   const router = useRouter();
   const params = useSearchParams();
   const q = (params.get("q") ?? "").trim();
@@ -86,7 +93,12 @@ export function Preguntar({ lugares }: { lugares: Array<{ slug: string; lugar: s
       </form>
 
       {q.length >= 3 ? (
-        <Respuesta key={consulta.toString()} consulta={consulta.toString()} largo={q.length} />
+        <Respuesta
+          key={consulta.toString()}
+          consulta={consulta.toString()}
+          largo={q.length}
+          ganadorDe={ganadores ? lugares.find((l) => l.slug === distrito) : undefined}
+        />
       ) : (
         <div className="mt-8">
           <h2 className="font-bold">Prueba con</h2>
@@ -107,7 +119,7 @@ export function Preguntar({ lugares }: { lugares: Array<{ slug: string; lugar: s
   );
 }
 
-function Respuesta({ consulta, largo }: { consulta: string; largo: number }) {
+function Respuesta({ consulta, largo, ganadorDe }: { consulta: string; largo: number; ganadorDe?: Lugar }) {
   const [busqueda, setBusqueda] = useState<Busqueda>({ estado: "buscando" });
   const [resumen, setResumen] = useState<ResumenIA>({ estado: "pensando" });
   const [intento, setIntento] = useState(0);
@@ -158,9 +170,19 @@ function Respuesta({ consulta, largo }: { consulta: string; largo: number }) {
   const { fuentes } = busqueda;
   if (fuentes.length === 0) {
     return (
-      <p role="status" className="mt-10 max-w-2xl text-lg">
-        Ninguna propuesta habla de eso. Prueba con una palabra más general, como “seguridad” o “parques”, o busca en toda Lima.
-      </p>
+      <div role="status" className="mt-10 max-w-2xl text-lg">
+        {ganadorDe && !ganadorDe.conPlan ? (
+          <p>No tenemos el plan de la lista que ganó en {ganadorDe.lugar}. Quita “Solo quienes ganaron” para buscar en los demás.</p>
+        ) : ganadorDe ? (
+          <p>
+            El plan ganador de {ganadorDe.lugar} no lo menciona con esas palabras. Mira{" "}
+            <Link prefetch={false} href={`/distrito/${ganadorDe.slug}`} className="enlace">todas sus promesas</Link> o prueba con otro
+            término.
+          </p>
+        ) : (
+          <p>No encontramos propuestas con esas palabras. Prueba con otra más general, como “salud” o “parques”, o busca en toda Lima.</p>
+        )}
+      </div>
     );
   }
 

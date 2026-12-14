@@ -159,7 +159,7 @@ export const GUIAS: Guia[] = [
         titulo: "De dónde salen los datos",
         parrafos: [
           "Candidaturas y planes de gobierno: Plataforma Electoral del JNE, con corte del 31 de julio de 2026. Resultados: ONPE, con el 100% de las actas.",
-          "Noticias de los candidatos de 2026: más de 20 medios peruanos, hasta diciembre de 2026. Titulares del día: los canales públicos de El Comercio, Correo, La República y Perú21. Siempre enlazamos la nota original.",
+          "Noticias de los candidatos de 2026: más de 20 medios peruanos y publicaciones en redes sociales, hasta diciembre de 2026. Titulares del día: los canales públicos de El Comercio, Correo, La República y Perú21. Siempre enlazamos la nota original.",
         ],
       },
       {

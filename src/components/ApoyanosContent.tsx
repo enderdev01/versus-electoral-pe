@@ -71,8 +71,8 @@ export function ApoyanosContent() {
         <p className="mt-4 text-lg text-tinta-2">
           Con <strong className="text-tinta">Versus Electoral Perú</strong> buscamos que cada ciudadano acceda de forma
           rápida y transparente a lo que prometieron las autoridades que eligió y al archivo de los candidatos de 2026,
-          presidenciales y municipales, con información de fuentes periodísticas verificadas, sin sesgos partidarios ni
-          intereses políticos.
+          presidenciales y municipales, con datos oficiales y el enlace a la fuente de cada noticia, sin sesgos partidarios
+          ni intereses políticos.
         </p>
         <p className="mt-3 text-lg text-tinta-2">
           Es un proyecto independiente de{" "}

@@ -1,6 +1,7 @@
 import { AMBITO_PROVINCIAL, candidatosPorAmbito, type CandidatoMunicipal } from "./municipales";
 import { normalize } from "./normalize";
 import { DIMENSIONES_PLAN, obtenerPlanGobierno, type PropuestaView } from "./planes-gobierno";
+import { metaLegible } from "./temas-plan";
 
 /** Versus a ciegas: dos propuestas reales del mismo tema, sin decir de quién son. */
 
@@ -9,9 +10,11 @@ export const RONDAS = 5;
 /** Pocas personas por partida, para que al final se vea si una se repite entre lo que marcaste. */
 const PERSONAS = 4;
 
-/** Más cortas no dicen nada; más largas no se comparan de un vistazo. */
+/** Más cortas no dicen nada. */
 const LARGO_MIN = 40;
-const LARGO_MAX = 240;
+
+/** Cortas, que se comparan de un vistazo; más largas solo donde hay pocos candidatos y no alcanza. */
+const LARGOS_MAX = [170, 300, 600];
 
 export interface OpcionCiega {
   id: number;
@@ -40,14 +43,14 @@ function barajar<T>(lista: readonly T[], azar: () => number): T[] {
   return copia;
 }
 
-function elegibles(candidato: CandidatoMunicipal, dimension: string): PropuestaView[] {
+function elegibles(candidato: CandidatoMunicipal, dimension: string, largoMax: number): PropuestaView[] {
   return (obtenerPlanGobierno(candidato.slug)?.propuestas ?? []).filter(
     (p) =>
       p.dimension === dimension &&
       p.objetivo.length >= LARGO_MIN &&
-      p.objetivo.length <= LARGO_MAX &&
-      (p.meta?.length ?? 0) <= LARGO_MAX &&
-      !delata(`${p.objetivo} ${p.meta ?? ""}`, candidato)
+      p.objetivo.length <= largoMax &&
+      (metaLegible(p)?.length ?? 0) <= largoMax &&
+      !delata(`${p.objetivo} ${metaLegible(p) ?? ""}`, candidato)
   );
 }
 
@@ -72,16 +75,20 @@ export function repartir(ambito: string = AMBITO_PROVINCIAL, azar: () => number 
       ...barajar(mesa, azar).sort((a, b) => (apariciones.get(a.slug) ?? 0) - (apariciones.get(b.slug) ?? 0)),
       ...suplentes,
     ];
-    const opciones: OpcionCiega[] = [];
-    for (const candidato of turno) {
-      const propuesta = barajar(elegibles(candidato, dimension), azar).find((p) => !usadas.has(p.jneId));
-      if (!propuesta) continue;
-      opciones.push({
-        id: propuesta.jneId,
-        objetivo: propuesta.objetivo,
-        meta: propuesta.meta,
-        candidato: { nombre: candidato.nombre, partido: candidato.partido, slug: candidato.slug },
-      });
+    let opciones: OpcionCiega[] = [];
+    for (const largoMax of LARGOS_MAX) {
+      opciones = [];
+      for (const candidato of turno) {
+        const propuesta = barajar(elegibles(candidato, dimension, largoMax), azar).find((p) => !usadas.has(p.jneId));
+        if (!propuesta) continue;
+        opciones.push({
+          id: propuesta.jneId,
+          objetivo: propuesta.objetivo,
+          meta: metaLegible(propuesta),
+          candidato: { nombre: candidato.nombre, partido: candidato.partido, slug: candidato.slug },
+        });
+        if (opciones.length === 2) break;
+      }
       if (opciones.length === 2) break;
     }
     if (opciones.length < 2) continue;

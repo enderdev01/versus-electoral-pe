@@ -29,6 +29,7 @@ function cedulas(): CedulaPortada[] {
       partido: a.partido,
       estado: a.estado,
       foto: a.ficha,
+      vacante: a.vacante,
       promesas: muestra.slice(0, 3).map((p) => p.objetivo),
       total: propuestas.length,
     };

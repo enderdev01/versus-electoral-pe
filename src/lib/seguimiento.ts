@@ -13,7 +13,7 @@ import { PERIODO } from "./periodo";
  *   }
  *
  * Sin entrada, la promesa se muestra sin evidencia. Nunca se marca sin fuente
- * (lo comprueba tests/seguimiento.test.ts).
+ * (lo comprueba tests/plataforma.test.ts).
  */
 export type EstadoPromesa = "en-marcha" | "cumplida" | "incumplida";
 

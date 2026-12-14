@@ -46,6 +46,8 @@ export interface Proclamacion {
   partido: string;
   nota: string;
   url: string;
+  /** Nobody was proclaimed yet: `nombre` describes the post, not a person. */
+  vacante?: boolean;
 }
 
 /** El Peruano, 27 Nov 2026: district mayors of Lima who already received their credential. */
@@ -81,6 +83,7 @@ const PROCLAMACIONES: Record<string, Proclamacion> = {
     partido: "Podemos Perú",
     nota: "El jurado electoral designó al alcalde actual, Richard Soria, como primer regidor y dejó vacante la alcaldía en noviembre de 2026. Actualizaremos esta página cuando haya una proclamación.",
     url: "https://diariocorreo.pe/politica/jee-frena-la-reeleccion-encubierta-de-el-agustino-noticia/",
+    vacante: true,
   },
 };
 

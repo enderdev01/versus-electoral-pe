@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function PreguntarPage() {
-  const lugares = [...autoridades().values()].map((a) => ({ slug: a.ambito, lugar: a.lugar }));
+  const lugares = [...autoridades().values()].map((a) => ({ slug: a.ambito, lugar: a.lugar, conPlan: a.plan !== null }));
   return (
     <div className="contenedor max-w-4xl py-10 sm:py-14">
       <h1 className="titular text-4xl sm:text-5xl">Pregúntale a los planes</h1>

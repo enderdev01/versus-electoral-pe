@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!candidato) return { title: "Candidato no encontrado" };
 
   const title = `${candidato.nombre}: noticias y denuncias en la campaña 2026`;
-  const description = `Lo que publicó la prensa peruana sobre ${candidato.nombre} (${candidato.partido}) en la campaña presidencial 2026, ordenado por etapa judicial y con enlace a cada nota.`;
+  const description = `Noticias y publicaciones sobre ${candidato.nombre} (${candidato.partido}) en la campaña presidencial 2026, ordenadas por la etapa judicial de la que hablan y con enlace a cada una.`;
 
   return {
     title,

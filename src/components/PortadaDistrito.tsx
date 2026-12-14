@@ -15,6 +15,7 @@ export interface CedulaPortada {
   estado: string;
   /** null si la autoridad no tiene foto en el archivo. */
   foto: string | null;
+  vacante: boolean;
   /** Tres promesas de muestra; vacío si el JNE no tenía el plan en nuestro corte. */
   promesas: string[];
   total: number;
@@ -74,7 +75,11 @@ export function PortadaDistrito({
 
       <article aria-live="polite" className="overflow-hidden rounded-xl border-2 border-tinta bg-hoja">
         <header className="flex items-center gap-4 border-b-2 border-tinta bg-cedula p-4 sm:p-5">
-          <CandidatoAvatar key={cedula.slug} slug={cedula.foto ?? ""} nombre={cedula.nombre} size={76} />
+          {cedula.vacante ? (
+            <Casilla className="size-[76px]" />
+          ) : (
+            <CandidatoAvatar key={cedula.slug} slug={cedula.foto ?? ""} nombre={cedula.nombre} size={76} />
+          )}
           <div className="min-w-0">
             <h2 className="titular text-2xl">{cedula.lugar}</h2>
             <p className="mt-1 font-semibold leading-snug">{cedula.nombre}</p>

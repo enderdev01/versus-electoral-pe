@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CandidatoAvatar } from "@/components/CandidatoAvatar";
+import { Casilla } from "@/components/Casilla";
 import { Compartir } from "@/components/Compartir";
 import { RecordarDistrito } from "@/components/MiDistritoGuardado";
 import { Promesas, type PromesaView } from "@/components/Promesas";
@@ -12,6 +13,7 @@ import { AMBITO_PROVINCIAL, DISTRITO_BY_SLUG, DISTRITOS_LIMA } from "@/lib/munic
 import { PERIODO } from "@/lib/periodo";
 import { avanceDe, estadoInicial, ETIQUETA_ESTADO } from "@/lib/seguimiento";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { metaLegible } from "@/lib/temas-plan";
 
 // Un día: los datos viajan con el despliegue, pero el estado de las promesas cambia al asumir.
 export const revalidate = 86400;
@@ -49,7 +51,7 @@ function promesasDe(a: Autoridad, hoy: string): PromesaView[] {
       dimension: p.dimension,
       objetivo: p.objetivo,
       problema: p.problema,
-      meta: p.meta,
+      meta: metaLegible(p),
       indicador: p.indicador,
       estado: avance ? ETIQUETA_ESTADO[avance.estado] : estadoInicial(hoy),
       cumplida: avance?.estado === "cumplida",
@@ -86,7 +88,11 @@ export default async function DistritoPage({ params }: PageProps) {
           )}
 
           <div className="mt-6 flex items-start gap-4 sm:items-center sm:gap-6">
-            <CandidatoAvatar slug={a.ficha ?? ""} nombre={a.nombre} size={128} className="max-sm:size-20!" />
+            {a.vacante ? (
+              <Casilla className="size-20 sm:size-32" />
+            ) : (
+              <CandidatoAvatar slug={a.ficha ?? ""} nombre={a.nombre} size={128} className="max-sm:size-20!" />
+            )}
             <div className="min-w-0">
               <p className="text-tinta-2">{a.estado}</p>
               <h2 className="titular mt-1 text-2xl sm:text-3xl">{a.nombre}</h2>
@@ -146,7 +152,7 @@ export default async function DistritoPage({ params }: PageProps) {
         <div className="contenedor grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
           <div>
             <h2 className="titular text-3xl sm:text-4xl">Cómo votó {a.lugar}</h2>
-            <p className="mt-3 text-tinta-2">Votos de cada lista, con el nombre de quien la encabezó. ONPE, 100% de las actas.</p>
+            <p className="mt-3 text-tinta-2">Votos de cada lista, con el nombre de la persona o del partido que publicó la ONPE, 100% de las actas.</p>
             <ResultRows filas={a.resultados.filas.slice(0, 5)} />
           </div>
           <div>

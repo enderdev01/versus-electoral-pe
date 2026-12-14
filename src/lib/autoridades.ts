@@ -17,6 +17,8 @@ export interface Autoridad {
   partido: string;
   /** Slug de la foto y de la ficha /alcaldes/[slug]; null si no está en el padrón cargado. */
   ficha: string | null;
+  /** Nadie proclamado todavía: `nombre` describe el cargo, no a una persona. */
+  vacante: boolean;
   /** Qué se puede afirmar hoy sobre el cargo, en una frase. */
   estado: string;
   nota: string | null;
@@ -71,6 +73,7 @@ export function autoridades(): Map<string, Autoridad> {
       nombre: proclamacion?.nombre ?? ganadora.nombre,
       partido: proclamacion?.partido ?? ganadora.partido ?? "Sin partido registrado",
       ficha: proclamacion ? null : ganadora.slug,
+      vacante: proclamacion?.vacante ?? false,
       estado:
         proclamacion?.titulo ??
         (conCredencial ? "Ganó la alcaldía y ya recibió su credencial" : "Encabezó la lista más votada, según la ONPE"),

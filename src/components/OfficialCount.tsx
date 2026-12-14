@@ -47,8 +47,8 @@ export function OfficialCount({ conteo }: { conteo: ConteoOficialView }) {
 
       <p className="mt-2 border-t border-linea pt-4 text-sm text-tinta-2">
         {ambito.actasPct !== null && `${ambito.actasPct}% de actas contadas`}
-        {ambito.votosValidos !== null && `, ${numero(ambito.votosValidos)} votos válidos`}. Votos por lista, con el nombre de quien la
-        encabezó. Fuente:{" "}
+        {ambito.votosValidos !== null && `, ${numero(ambito.votosValidos)} votos válidos`}. Votos por lista, con el nombre de la
+        persona o del partido que publicó la ONPE. Fuente:{" "}
         <a href="https://resultadoelectoral.onpe.gob.pe" target="_blank" rel="noopener noreferrer" className="enlace text-tinta">ONPE</a>.
       </p>
       <p className="mt-3">

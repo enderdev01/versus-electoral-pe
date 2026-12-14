@@ -71,6 +71,8 @@
     outline-offset: 2px;
   }
 
+  /* Solo tras un toque (ver useUltimoToque); con teclado el anillo sigue. */
+  [data-toque] select:focus-visible,
   main:focus {
     outline: none;
   }

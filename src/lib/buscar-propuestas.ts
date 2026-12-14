@@ -2,6 +2,7 @@ import { ambitoDeGobierno, autoridades } from "./autoridades";
 import { AMBITO_PROVINCIAL, CANDIDATO_MUNICIPAL_BY_SLUG, DISTRITO_BY_SLUG } from "./municipales";
 import { normalize } from "./normalize";
 import { PLANES } from "./planes-gobierno";
+import { metaLegible } from "./temas-plan";
 
 /** Buscador de las 7,020 propuestas oficiales, por palabras. Alimenta /preguntar. */
 
@@ -36,10 +37,13 @@ const VACIAS = new Set(
 
 /** Cómo lo dice la gente y cómo lo escriben los planes. */
 const SINONIMOS: Record<string, string[]> = {
-  robo: ["seguridad", "delincuencia", "serenazgo"],
-  ladron: ["seguridad", "delincuencia"],
-  inseguridad: ["seguridad", "delincuencia", "serenazgo"],
-  extorsion: ["seguridad", "delincuencia", "criminalidad"],
+  seguridad: ["serenazgo", "delincuencia", "delito", "robo", "vigilancia"],
+  inseguridad: ["seguridad", "delincuencia", "delito", "serenazgo"],
+  delincuencia: ["seguridad", "delito", "robo", "serenazgo"],
+  robo: ["seguridad", "delincuencia", "delito", "hurto", "serenazgo"],
+  ladron: ["seguridad", "delincuencia", "delito", "robo"],
+  extorsion: ["seguridad", "delincuencia", "delito", "criminalidad"],
+  sicariato: ["seguridad", "delincuencia", "delito", "criminalidad"],
   basura: ["residuo", "limpieza"],
   perro: ["mascota", "canino", "animal"],
   gato: ["mascota", "animal"],
@@ -107,7 +111,7 @@ function obtenerIndice() {
           dimension: p.dimension,
           problema: p.problema,
           objetivo: p.objetivo,
-          meta: p.meta,
+          meta: metaLegible(p),
           candidato: candidato.nombre,
           partido: candidato.partido,
           slug,

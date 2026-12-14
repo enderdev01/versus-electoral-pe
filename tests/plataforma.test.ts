@@ -15,6 +15,7 @@ import { PLANES } from "../src/lib/planes-gobierno";
 import { leerPregunta } from "../src/lib/pregunta";
 import { armarMensaje, resumirConIA, validarResumen } from "../src/lib/resumen-ia";
 import { ETIQUETA_ESTADO, SEGUIMIENTO, estadoInicial } from "../src/lib/seguimiento";
+import { metaLegible } from "../src/lib/temas-plan";
 import { leerCanal, ordenarTitulares, temaDe } from "../src/lib/titulares";
 
 /** Azar repetible para las partidas. */
@@ -36,7 +37,8 @@ test("every district resolves to an authority and Cercado to Lima Metropolitana"
 test("an authority is never the ONPE winner where the JNE decided otherwise", () => {
   assert.equal(autoridadDe("lima-metropolitana")?.nombre, "Jeanette Alonzo Contreras");
   assert.equal(autoridadDe("san-juan-de-lurigancho")?.nombre, "Margiori Mejía Alva");
-  assert.equal(autoridadDe("el-agustino")?.estado, "Alcaldía por definir");
+  assert.equal(autoridadDe("el-agustino")?.vacante, true);
+  assert.equal([...autoridades().values()].filter((a) => a.vacante).length, 1);
   assert.equal(autoridadDe("miraflores")?.ficha, "jorge-vicente-martin-munoz-wells");
 });
 
@@ -65,7 +67,10 @@ test("blind rounds pair two different candidates on the same topic without repea
       }
     }
   }
-  assert.equal(repartir("lima-metropolitana", azarCon(7)).length, RONDAS);
+  // La página promete cinco rondas en cualquier distrito, también en los de pocos candidatos.
+  for (const ambito of autoridades().keys()) {
+    for (let semilla = 1; semilla <= 5; semilla++) assert.equal(repartir(ambito, azarCon(semilla)).length, RONDAS, ambito);
+  }
   assert.deepEqual(repartir("no-existe"), []);
 });
 
@@ -98,6 +103,20 @@ test("proposal search understands everyday words, filters by place and caps each
   assert.ok(ganador.every((p) => p.slug === "jorge-vicente-martin-munoz-wells" && p.gano));
 
   assert.deepEqual(buscarPropuestas("qué dice el alcalde"), []);
+});
+
+test("common safety words find the winning plan even when it words them differently", () => {
+  for (const palabra of ["seguridad", "extorsion", "robos"]) {
+    const halladas = buscarPropuestas(palabra, { ambito: "san-juan-de-lurigancho", soloGanadores: true });
+    assert.ok(halladas.length > 0, palabra);
+  }
+});
+
+test("a goal that is only a figure is shown with what it measures", () => {
+  assert.equal(metaLegible({ meta: "228.49", indicador: "Denuncias por 10 mil habitantes." }), "228.49 (Denuncias por 10 mil habitantes)");
+  assert.equal(metaLegible({ meta: "Reducir en 15% la anemia.", indicador: "Porcentaje" }), "Reducir en 15% la anemia.");
+  assert.equal(metaLegible({ meta: "100%", indicador: null }), null);
+  assert.equal(metaLegible({ meta: null, indicador: "Porcentaje" }), null);
 });
 
 test("question params are validated before searching or spending on AI", () => {
