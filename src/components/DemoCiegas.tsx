@@ -41,7 +41,7 @@ function Mesa({ duelo, escena, elegida }: { duelo: Ronda; escena: number; elegid
   }, [escena, elegida]);
 
   return (
-    <div ref={mesa} className="relative grid gap-3 sm:grid-cols-2">
+    <div ref={mesa} className="relative grid grid-cols-1 gap-3 sm:grid-cols-2">
       {duelo.opciones.map((o, i) => {
         const esta = i === elegida;
         return (
@@ -57,7 +57,7 @@ function Mesa({ duelo, escena, elegida }: { duelo: Ronda; escena: number; elegid
                 <Casilla key={String(marcada && esta)} marcada={marcada && esta} trazar className="size-10" />
               </span>
             </div>
-            <div className="grid items-center *:col-start-1 *:row-start-1">
+            <div className="grid grid-cols-1 items-center *:col-start-1 *:row-start-1">
               <span
                 className={`flex items-center gap-3 text-tinta-2 transition-[opacity,filter] duration-300 ${revelada ? "opacity-0 blur-[2px]" : "delay-100"}`}
               >

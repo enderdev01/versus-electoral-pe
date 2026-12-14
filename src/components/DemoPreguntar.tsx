@@ -25,8 +25,9 @@ export function DemoPreguntar({ pregunta, fuentes, terminos }: { pregunta: strin
               {pregunta}
             </span>
           </div>
-          <div className="mt-3 grid gap-3 md:grid-cols-[1.15fr_1fr]">
-            <ul className="grid gap-2">
+          {/* grid-cols-1: sin él, un nombre largo ensancha la página en el teléfono. */}
+          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+            <ul className="grid grid-cols-1 gap-2">
               {fuentes.map((f, i) => (
                 <li key={f.id} className="flex gap-3 rounded-lg bg-hoja p-3 max-md:nth-[3]:hidden">
                   <span className="font-bold tabular-nums text-rojo">{i + 1}</span>
@@ -49,7 +50,7 @@ export function DemoPreguntar({ pregunta, fuentes, terminos }: { pregunta: strin
                 escena === CITAR ? "border-tinta" : "border-transparent"
               }`}
             >
-              <p className={`font-bold transition-colors duration-300 ${escena === CITAR ? "" : "text-tinta-2"}`}>Resumen con IA</p>
+              <p className={`font-bold transition-colors duration-300 ${escena === CITAR ? "" : "text-tinta-2"}`}>Ejemplo de resumen</p>
               <p className="mt-1.5 text-sm leading-relaxed">
                 {fuentes.map((f, i) => (
                   <span
@@ -57,7 +58,7 @@ export function DemoPreguntar({ pregunta, fuentes, terminos }: { pregunta: strin
                     style={{ transitionDelay: escena === CITAR ? `${150 + i * 450}ms` : "0ms" }}
                     className={`transition-opacity duration-300 max-md:nth-[3]:hidden ${escena === CITAR ? "" : "opacity-0"}`}
                   >
-                    En {f.lugar}, {f.candidato} propone “{recortar(f.objetivo)}”{" "}
+                    {f.candidato} propone “{recortar(f.objetivo)}”{" "}
                     <span className="inline-flex min-w-5 justify-center rounded bg-cedula px-1 font-bold text-rojo">{i + 1}</span>.{" "}
                   </span>
                 ))}

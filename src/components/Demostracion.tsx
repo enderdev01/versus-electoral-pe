@@ -76,8 +76,8 @@ export function Demostracion({
               >
                 <span className="mb-2 block h-1 overflow-hidden rounded-full bg-tinta/15">
                   <span
-                    className={`block size-full origin-left rounded-full bg-rojo ${i === paso ? (corre ? "barra-corre" : "") : "opacity-0"}`}
-                    style={{ animationDuration: `${total}ms` }}
+                    className={`block size-full origin-left rounded-full bg-rojo ${i !== paso ? "opacity-0" : reducido ? "" : "barra-corre"}`}
+                    style={{ animationDuration: `${total}ms`, animationPlayState: corre ? "running" : "paused" }}
                   />
                 </span>
                 {texto}

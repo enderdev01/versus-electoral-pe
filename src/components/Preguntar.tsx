@@ -212,7 +212,9 @@ export function Preguntar({
             <SinPropuestas ganadorDe={campos.ganadores ? lugar : undefined} />
           ) : (
             <>
-              {conIA && esEnviada && alDia && <ResumenIA key={clave} pregunta={pregunta} ids={resultado.fuentes.map((f) => f.id)} />}
+              {conIA && esEnviada && alDia && (
+                <ResumenIA key={`${clave} ${resultado.fuentes.map((f) => f.id)}`} pregunta={pregunta} ids={resultado.fuentes.map((f) => f.id)} />
+              )}
               <Lista hallazgo={resultado} invitar={conIA && !esEnviada} />
             </>
           )}

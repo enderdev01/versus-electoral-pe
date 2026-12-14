@@ -54,10 +54,10 @@ function elegibles(candidato: CandidatoMunicipal, dimension: string, largoMax: n
   );
 }
 
-/** Una ronda real para la demostración: la de textos más cortos, que se lee en dos segundos. */
+/** Una ronda real al azar para la demostración; solo evita las que no se alcanzan a leer en dos segundos. */
 export function rondaDeMuestra(): Ronda | undefined {
-  const largo = ({ opciones: [a, b] }: Ronda) => Math.max(a.objetivo.length, b.objetivo.length);
-  return repartir().sort((a, b) => largo(a) - largo(b))[0];
+  const rondas = repartir();
+  return rondas.find((r) => r.opciones.every((o) => o.objetivo.length <= 130)) ?? rondas[0];
 }
 
 /**

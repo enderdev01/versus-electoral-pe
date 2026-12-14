@@ -54,7 +54,7 @@ export function ResumenIA({ pregunta, ids }: { pregunta: string; ids: number[] }
           <TextoConCitas texto={texto} />
         )}
       </div>
-      {estado === "cortado" && <p className="mt-2 font-semibold">Se cortó la conexión y el resumen quedó incompleto.</p>}
+      {estado === "cortado" && <p className="mt-2 font-semibold">La respuesta se cortó y el resumen quedó incompleto.</p>}
       <p className="mt-3 text-sm text-tinta-2">
         Puede equivocarse: los números llevan a cada propuesta original. Tu pregunta se envía a un servicio de IA, así que no pongas datos personales.
       </p>

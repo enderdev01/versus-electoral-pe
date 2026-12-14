@@ -35,23 +35,22 @@ const TRAMO = /^[\s\S]*?(?:\[\d+\])+[.,;!?]?(?=\s|$)/;
 
 /**
  * Deja pasar solo lo que se puede comprobar: cada tramo sale cuando llega su
- * cita. Se detiene en la primera que no existe y descarta el final sin cita.
+ * cita. Se salta los que citan una fuente que no existe y el final sin cita.
  */
 export async function* tramosConCita(trozos: AsyncIterable<string>, totalFuentes: number): AsyncGenerator<string> {
   let pendiente = "";
-  function* extraer(cerrado: boolean): Generator<string, boolean> {
+  const existe = ([, n]: RegExpMatchArray) => Number(n) >= 1 && Number(n) <= totalFuentes;
+  function* extraer(cerrado: boolean): Generator<string> {
     for (let m = TRAMO.exec(pendiente); m; m = TRAMO.exec(pendiente)) {
       // Sin nada detrás, "[1]" todavía puede ser "[1]." o "[1][4]".
-      if (!cerrado && m[0].length === pendiente.length) return true;
-      if ([...m[0].matchAll(/\[(\d+)\]/g)].some(([, n]) => Number(n) < 1 || Number(n) > totalFuentes)) return false;
+      if (!cerrado && m[0].length === pendiente.length) return;
       pendiente = pendiente.slice(m[0].length);
-      yield m[0];
+      if ([...m[0].matchAll(/\[(\d+)\]/g)].every(existe)) yield m[0];
     }
-    return true;
   }
   for await (const trozo of trozos) {
     pendiente += trozo;
-    if (!(yield* extraer(false))) return;
+    yield* extraer(false);
   }
   yield* extraer(true);
 }
@@ -68,6 +67,10 @@ async function* escribirClaude(mensaje: string, apiKey: string): AsyncGenerator<
   });
   for await (const evento of flujo) {
     if (evento.type === "content_block_delta" && evento.delta.type === "text_delta") yield evento.delta.text;
+    // Cortado por el límite o rechazado: con un error, la ruta no lo guarda en caché como si estuviera completo.
+    if (evento.type === "message_delta" && evento.delta.stop_reason !== "end_turn") {
+      throw new Error(`Claude no terminó: ${evento.delta.stop_reason}`);
+    }
   }
 }
 
@@ -97,8 +100,9 @@ async function* escribirOpenAI(mensaje: string, apiKey: string): AsyncGenerator<
     pendiente = lineas.pop()!;
     for (const linea of lineas) {
       if (!linea.startsWith("data: ") || linea.startsWith("data: [DONE]")) continue;
-      const trozo = JSON.parse(linea.slice(6))?.choices?.[0]?.delta?.content;
-      if (typeof trozo === "string") yield trozo;
+      const opcion = JSON.parse(linea.slice(6))?.choices?.[0];
+      if (typeof opcion?.delta?.content === "string") yield opcion.delta.content;
+      if (opcion?.finish_reason && opcion.finish_reason !== "stop") throw new Error(`OpenAI no terminó: ${opcion.finish_reason}`);
     }
   }
 }

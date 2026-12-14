@@ -195,7 +195,7 @@ test("a summary lets through only what carries a real citation, however it arriv
   assert.deepEqual(await pasar("Propone más serenos."), []);
   assert.deepEqual(await pasar("Propone más serenos [13]."), []);
   assert.deepEqual(await pasar("Propone [0]."), []);
-  assert.deepEqual(await pasar("Buena [1]. Falsa [99]. Otra [2]."), ["Buena [1]."]);
+  assert.deepEqual(await pasar("Buena [1]. Falsa [99]. Otra [2]."), ["Buena [1].", " Otra [2]."]);
   assert.deepEqual(await pasar("Buena [1]. Y un final sin cita"), ["Buena [1]."]);
 });
 
@@ -210,6 +210,7 @@ test("the AI call sends numbered sources, quotes the question, prefers Claude an
 
   const pedidos: Array<{ url: string; cuerpo: { model: string } }> = [];
   let rechaza: RegExp | null = null;
+  let fin = "end_turn";
   t.mock.method(globalThis, "fetch", async (url: string | URL, init: RequestInit) => {
     pedidos.push({ url: String(url), cuerpo: JSON.parse(String(init.body)) });
     if (rechaza?.test(String(url))) return Response.json({ type: "error", error: { type: "authentication_error" } }, { status: 401 });
@@ -220,7 +221,7 @@ test("the AI call sends numbered sources, quotes the question, prefers Claude an
           { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
           { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: texto } },
           { type: "content_block_stop", index: 0 },
-          { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: {} },
+          { type: "message_delta", delta: { stop_reason: fin }, usage: {} },
           { type: "message_stop" },
         ].map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`)
       : [`data: ${JSON.stringify({ choices: [{ delta: { content: texto } }] })}\n\n`, "data: [DONE]\n\n"];
@@ -238,6 +239,13 @@ test("the AI call sends numbered sources, quotes the question, prefers Claude an
   assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), ["Promete más serenos [1]."]);
   assert.match(pedidos.at(-1)!.url, /anthropic/);
   assert.equal(pedidos.at(-1)!.cuerpo.model, "claude-haiku-5-5");
+
+  // Un resumen cortado por el límite termina en error, para que nadie lo guarde como completo.
+  fin = "max_tokens";
+  delete process.env.OPENAI_API_KEY;
+  await assert.rejects(juntar(resumirConIA("serenazgo", fuentes)), /max_tokens/);
+  process.env.OPENAI_API_KEY = "prueba";
+  fin = "end_turn";
 
   // Con la clave de Claude rechazada, responde OpenAI; si también falla, se sabe.
   t.mock.method(console, "error", () => {});

@@ -17,11 +17,22 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/preguntar` },
 };
 
-const EJEMPLO = "recojo de basura";
+const EJEMPLOS = ["recojo de basura", "cámaras de seguridad", "parques para niños", "apoyo al deporte", "ciclovías seguras"];
 
-export default function PreguntarPage() {
+/** Cada día otra búsqueda en otro distrito, para que la demostración no muestre siempre a las mismas personas. */
+async function ejemploDelDia(ambitos: string[]) {
+  const dia = Math.floor(Date.now() / 86_400_000);
+  const pregunta = EJEMPLOS[dia % EJEMPLOS.length];
+  for (let i = 0; i < ambitos.length; i++) {
+    const hallazgo = buscarPropuestas(pregunta, { ambito: ambitos[(dia + i) % ambitos.length], limite: 3 });
+    if (hallazgo.fuentes.length === 3) return { pregunta, ...hallazgo };
+  }
+  return { pregunta, ...buscarPropuestas(pregunta, { limite: 3 }) };
+}
+
+export default async function PreguntarPage() {
   const lugares = [...autoridades().values()].map((a) => ({ slug: a.ambito, lugar: a.lugar, conPlan: a.plan !== null }));
-  const ejemplo = buscarPropuestas(EJEMPLO, { limite: 3 });
+  const ejemplo = await ejemploDelDia(lugares.map((l) => l.slug));
   return (
     <div className="contenedor max-w-4xl py-10 sm:py-14">
       <h1 className="titular text-4xl sm:text-5xl">Pregúntale a los planes</h1>
@@ -33,7 +44,7 @@ export default function PreguntarPage() {
           <section aria-labelledby="como-responde" className="mt-12">
             <h2 id="como-responde" className="titular text-2xl sm:text-3xl">Así te responde</h2>
             <div className="mt-5">
-              <DemoPreguntar pregunta={EJEMPLO} {...ejemplo} />
+              <DemoPreguntar {...ejemplo} />
             </div>
           </section>
         </Preguntar>
