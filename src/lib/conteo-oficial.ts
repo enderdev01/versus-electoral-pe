@@ -5,11 +5,8 @@ import conteoData from "./conteo-oficial-data.json";
 /**
  * Official ONPE count.
  *
- * The home page renders the snapshot committed in conteo-oficial-data.json and
- * then polls /api/onpe/conteo, which serves the copy `npm run sync:onpe` keeps in
- * the database, so the count updates every minute without redeploys. The
- * committed snapshot is the fallback. Percentages are of valid votes, as ONPE
- * shows them.
+ * The count is final: the home page renders the snapshot committed in
+ * conteo-oficial-data.json. Percentages are of valid votes, as ONPE shows them.
  */
 
 export interface ConteoAmbitoInput {
@@ -25,15 +22,6 @@ export interface ConteoActas {
   contabilizadas: number;
   total: number;
 }
-
-/** Shape of conteo-oficial-data.json and of the ConteoOnpe row's `data`. */
-export interface ConteoSnapshot {
-  actualizado: string | null;
-  ambitos: Record<string, ConteoAmbitoInput>;
-}
-
-/** ConteoOnpe row holding the ERM 2026 Lima count. */
-export const CONTEO_ID = "erm-2026-lima";
 
 /** Free-text time of ONPE's last update, e.g. "10:45 p. m.". */
 export const CONTEO_ACTUALIZADO: string | null = conteoData.actualizado;

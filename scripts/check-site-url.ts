@@ -1,15 +1,16 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { tmpdir } from "node:os";
-import { loadEnvConfig, resetEnv } from "@next/env";
+import nextEnv from "@next/env";
 import { CANONICAL_SITE_URL, resolveSiteUrl, SITE_URL } from "../src/lib/site";
 
+const { loadEnvConfig, resetEnv } = nextEnv;
 const ROOT = process.cwd();
 const LEGACY_HOST = "transparencia-electoral.pe";
 const PRODUCTION_PATHS = [
   "src",
   "next.config.ts",
-  "vercel.json",
+  "cloudflare.config.ts",
   ...readdirSync(ROOT).filter((entry) => entry.startsWith(".env")),
 ];
 const problems: string[] = [];

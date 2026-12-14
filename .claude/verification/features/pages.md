@@ -30,5 +30,5 @@ Run with `node scripts/control.mjs get <path>` (status, size) or `screenshot <pa
 ## Notes
 
 - The home count block (`OfficialCount`) no longer polls: it renders the snapshot in `src/lib/conteo-oficial-data.json` committed with the build (PR 37).
-- The Adsterra popunder (`Popunder`) loads only when built and served with `VERCEL_ENV=production`: on every route except `/apoyanos` until 2026-12-21 00:00 Lima time, then only on `/alcaldes*`. The route and date rule is `hasPopunder` in `src/lib/popunder.ts`.
+- The Adsterra popunder (`Popunder`) loads only when built and served with `SITE_ENV=production`: on every route except `/apoyanos` until 2026-12-21 00:00 Lima time, then only on `/alcaldes*`. The route and date rule is `hasPopunder` in `src/lib/popunder.ts`.
 - `/local-admin/news-audit` answers 200 on loopback only; it is an operator tool, not a public feature. Do not exercise its POST/PATCH.

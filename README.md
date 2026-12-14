@@ -11,8 +11,7 @@
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=next.js&logoColor=white">
   <img alt="Prisma" src="https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white">
   <img alt="OpenAI" src="https://img.shields.io/badge/OpenAI-412991?style=flat-square&logo=openai&logoColor=white">
-  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=three.js&logoColor=white">
-  <img alt="Vercel" src="https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white">
+  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Deploy-Cloudflare_Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white">
 </p>
 
 <p align="center">
@@ -45,12 +44,9 @@
 
 | Capa | Stack |
 |------|-------|
-| Framework | Next.js 16 (App Router) |
+| Framework | Next.js 16 (App Router) con vinext, en Cloudflare Workers |
 | ORM | Prisma |
-| Base de datos | Postgres (Supabase) |
-| IA | OpenAI / Anthropic |
-| Scraping | Cheerio + axios |
-| 3D | Three.js / React Three Fiber |
+| Base de datos | Cloudflare D1 (SQLite), solo lectura desde la web |
 
 No hay tareas programadas: la recopilación de noticias cerró en diciembre de 2026. La aplicación mantiene la capa web, la ingesta y Prisma en el mismo repositorio.
 
@@ -58,30 +54,22 @@ No hay tareas programadas: la recopilación de noticias cerró en diciembre de 2
 
 ```bash
 npm install
-cp .env.example .env
-npm run db:migrate:dev
-npm run db:seed
+npx cf d1 migrations apply 6398d33a-efd7-4282-9365-2276f4636263 --dir migrations --local
 npm run dev
 ```
 
 Abrí [http://localhost:3000](http://localhost:3000).
 
-## Variables de entorno
+## Configuración
 
-| Variable | Uso |
-|----------|-----|
-| `DATABASE_URL` | Conexión Postgres mediante pooler para serverless |
-| `DIRECT_URL` | Conexión directa para migraciones |
-| `OPENAI_API_KEY` / `OPENAI_MODEL` | Clasificación con IA (opcional) |
+El Worker, la base y las variables están en `cloudflare.config.ts`. `SITE_ENV=production` enciende Google Analytics y el popunder; con cualquier otro valor quedan apagados.
 
 ## Operación y scripts
 
 ```bash
-npm run db:migrate:deploy         # migraciones en producción
-npm run db:seed                   # datos semilla de candidatos
+npm run deploy                    # compilar y publicar el Worker
 npm run ingest:planes-municipales # planes de gobierno
 npm run ingest:fotos-municipales  # fotos de candidatos
-npm run check:isr                 # presupuesto de regeneración ISR
 ```
 
 ## Estructura relevante
@@ -89,8 +77,9 @@ npm run check:isr                 # presupuesto de regeneración ISR
 ```text
 src/app/        rutas y pantallas del App Router
 src/components/ componentes de comparación y visualización
-src/lib/        acceso a datos, scraping, clasificación y catálogos
-prisma/         esquema, migraciones y datos semilla
+src/lib/        acceso a datos, clasificación y catálogos
+prisma/         esquema
+migrations/     SQL de la base D1
 scripts/        ingestas y generación de manifiestos
 public/         iconos, fotos y recursos estáticos
 ```

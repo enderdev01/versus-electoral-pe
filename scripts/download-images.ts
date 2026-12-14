@@ -3,7 +3,7 @@ import * as path from "path";
 import * as https from "https";
 import * as http from "http";
 
-const OUTPUT_DIR = path.resolve(__dirname, "../public/candidatos");
+const OUTPUT_DIR = path.resolve(import.meta.dirname, "../public/candidatos");
 
 // slug → X/Twitter handle (cuentas verificadas de los candidatos)
 const HANDLES: Record<string, string | null> = {

@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 const TITLE = `${SITE_NAME} — Candidatos a Alcalde de Lima 2026`;
 const analyticsEnabled = isProductionAnalyticsEnvironment({
   nodeEnv: process.env.NODE_ENV,
-  vercelEnv: process.env.VERCEL_ENV,
+  siteEnv: process.env.SITE_ENV,
 });
 
 export const viewport: Viewport = {

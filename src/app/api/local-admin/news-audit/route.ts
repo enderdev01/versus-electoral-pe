@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { isLocalAdminRequest } from "@/lib/local-admin";
@@ -99,9 +99,9 @@ export async function GET(request: NextRequest) {
       ...(candidate ? { candidato: { slug: candidate } } : {}),
       ...(query ? {
         OR: [
-          { titulo: { contains: query, mode: "insensitive" } },
-          { descripcion: { contains: query, mode: "insensitive" } },
-          { candidato: { nombre: { contains: query, mode: "insensitive" } } },
+          { titulo: { contains: query } },
+          { descripcion: { contains: query } },
+          { candidato: { nombre: { contains: query } } },
         ],
       } : {}),
       ...(status === "UNAUDITED" ? { id: { notIn: auditedIds } } : {}),

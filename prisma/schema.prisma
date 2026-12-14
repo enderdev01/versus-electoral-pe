@@ -1,11 +1,13 @@
+// Cloudflare D1 (SQLite). Los cambios de esquema van como SQL en migrations/.
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  runtime  = "workerd"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "sqlite"
+  url      = "file:./unused.db" // la conexión real la da el adaptador (src/lib/db.ts)
 }
 
 model Candidato {
@@ -46,25 +48,4 @@ model Noticia {
   @@index([candidatoId])
   @@index([gravedad])
   @@index([tipo])
-}
-
-model ScrapingLog {
-  id             Int      @id @default(autoincrement())
-  fuente         String
-  status         String
-  mensaje        String?
-  noticias       Int      @default(0)
-  totalScrapeadas Int     @default(0)
-  urlsNuevas     Int      @default(0)
-  urlsOmitidas   Int      @default(0)
-  duracionMs     Int      @default(0)
-  createdAt      DateTime @default(now())
-}
-
-/// Latest official ONPE count, written by `npm run sync:onpe` (one row per election)
-/// and read by /api/onpe/conteo so the home page updates without redeploys.
-model ConteoOnpe {
-  id          String   @id
-  data        Json
-  actualizado DateTime @updatedAt
 }

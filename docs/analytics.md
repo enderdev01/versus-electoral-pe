@@ -1,7 +1,7 @@
 # Analytics contract
 
 Current schema: `v1`. Collection is enabled only when both `NODE_ENV` and
-Vercel's `VERCEL_ENV` are `production`.
+the Worker's `SITE_ENV` are `production`.
 
 ## Current comparison funnel
 
