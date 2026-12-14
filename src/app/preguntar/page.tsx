@@ -34,18 +34,15 @@ export default async function PreguntarPage() {
   const lugares = [...autoridades().values()].map((a) => ({ slug: a.ambito, lugar: a.lugar, conPlan: a.plan !== null }));
   const ejemplo = await ejemploDelDia(lugares.map((l) => l.slug));
   return (
-    <div className="contenedor max-w-4xl py-10 sm:py-14">
+    <div className="contenedor max-w-4xl py-10">
       <h1 className="titular text-4xl sm:text-5xl">Pregúntale a los planes</h1>
-      <p className="mt-4 max-w-2xl text-lg text-tinta-2">
+      <p className="mt-3 max-w-2xl text-lg text-tinta-2">
         Escribe un tema como lo dirías en la calle. Buscamos en las 7,020 propuestas que los candidatos a alcalde registraron en el JNE.
       </p>
       <Suspense fallback={<FormularioEnEspera />}>
         <Preguntar lugares={lugares} urlIndice={urlIndice()} conIA={hayIA()}>
-          <section aria-labelledby="como-responde" className="mt-12">
-            <h2 id="como-responde" className="titular text-2xl sm:text-3xl">Así te responde</h2>
-            <div className="mt-5">
-              <DemoPreguntar {...ejemplo} />
-            </div>
+          <section aria-labelledby="como-responde" className="mt-7">
+            <DemoPreguntar titulo={<h2 id="como-responde" className="titular text-2xl">Así te responde</h2>} {...ejemplo} />
           </section>
         </Preguntar>
       </Suspense>

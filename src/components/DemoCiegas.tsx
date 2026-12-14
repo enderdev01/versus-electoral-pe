@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Ronda } from "@/lib/a-ciegas";
 import { CandidatoAvatar } from "./CandidatoAvatar";
 import { Casilla } from "./Casilla";
@@ -8,10 +8,10 @@ import { Demostracion, type Escena } from "./Demostracion";
 
 const LEER = 0, MOVER = 1, MARCAR = 2, REVELAR = 3;
 const ESCENAS: Escena[] = [
-  { ms: 2600, paso: 0 },
-  { ms: 850, paso: 1 },
-  { ms: 1500, paso: 1 },
-  { ms: 3800, paso: 2 },
+  { ms: 1900, paso: 0 },
+  { ms: 480, paso: 1 },
+  { ms: 820, paso: 1 },
+  { ms: 2600, paso: 2 },
 ];
 const PASOS = ["Lees dos propuestas sin nombre", "Marcas la que prefieres", "Ves de quién era cada una"];
 
@@ -47,9 +47,10 @@ function Mesa({ duelo, escena, elegida }: { duelo: Ronda; escena: number; elegid
         return (
           <div
             key={o.id}
-            className={`flex flex-col justify-between gap-5 rounded-xl border-2 bg-hoja p-4 transition-[border-color,opacity] duration-300 sm:p-5 ${
+            style={{ "--lado": i === 0 ? 1 : -1 } as CSSProperties}
+            className={`flex flex-col justify-between gap-5 rounded-xl border-2 bg-hoja p-4 transition-[border-color,opacity,scale] duration-300 ease-salida sm:p-5 ${
               marcada && esta ? "border-tinta" : "border-transparent"
-            } ${escena === MARCAR && !esta ? "opacity-55" : ""}`}
+            } ${escena === MARCAR ? (esta ? "scale-[1.02]" : "scale-[0.97] opacity-55") : ""} ${escena === LEER ? "barajar" : ""}`}
           >
             <div className="flex items-start justify-between gap-3">
               <p className="line-clamp-5 font-semibold leading-snug sm:line-clamp-6 sm:text-lg">{o.objetivo}</p>
@@ -57,16 +58,19 @@ function Mesa({ duelo, escena, elegida }: { duelo: Ronda; escena: number; elegid
                 <Casilla key={String(marcada && esta)} marcada={marcada && esta} trazar className="size-10" />
               </span>
             </div>
-            <div className="grid grid-cols-1 items-center *:col-start-1 *:row-start-1">
+            {/* Dos caras de una misma ficha: gira y deja ver de quién era. Primero la elegida. */}
+            <div className="grid grid-cols-1 items-center [perspective:500px] *:col-start-1 *:row-start-1">
               <span
-                className={`flex items-center gap-3 text-tinta-2 transition-[opacity,filter] duration-300 ${revelada ? "opacity-0 blur-[2px]" : "delay-100"}`}
+                className={`flex items-center gap-3 text-tinta-2 transition-[opacity,transform] duration-200 ${
+                  revelada ? `[transform:rotateX(-90deg)] opacity-0 ${esta ? "" : "delay-200"}` : "delay-100"
+                }`}
               >
                 <span className="flex size-11 items-center justify-center rounded-lg bg-cedula text-xl font-extrabold">?</span>
                 Candidato oculto
               </span>
               <span
-                className={`flex min-w-0 items-center gap-3 transition-[opacity,transform,filter] duration-500 ease-salida ${
-                  revelada ? (esta ? "" : "delay-150") : "translate-y-1.5 opacity-0 blur-[2px] duration-200"
+                className={`flex min-w-0 items-center gap-3 transition-[opacity,transform] ease-salida ${
+                  revelada ? `duration-500 ${esta ? "delay-100" : "delay-300"}` : "[transform:rotateX(90deg)] opacity-0 duration-150"
                 }`}
               >
                 <CandidatoAvatar slug={o.candidato.slug} nombre={o.candidato.nombre} size={44} />
@@ -81,7 +85,7 @@ function Mesa({ duelo, escena, elegida }: { duelo: Ronda; escena: number; elegid
       })}
       <span
         ref={puntero}
-        className={`pointer-events-none absolute left-0 top-0 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
+        className={`pointer-events-none absolute left-0 top-0 transition-[transform,opacity] duration-[460ms] ease-[cubic-bezier(0.77,0,0.175,1)] ${
           escena === LEER || revelada ? "opacity-0" : ""
         }`}
       >

@@ -10,7 +10,7 @@ import { useBuscador, type Consulta } from "@/lib/usar-buscador";
 import { ResumenIA } from "./ResumenIA";
 import { Resaltado, TextoPlegable } from "./TextoPlegable";
 
-const EJEMPLOS = ["¿Qué proponen contra la extorsión?", "recojo de basura", "ciclovías", "apoyo a comerciantes", "mascotas"];
+const EJEMPLOS = ["contra la extorsión","recojo de basura", "ciclovías", "apoyo a comerciantes", "mascotas"];
 const MINIMO = 3;
 
 /** Pausa de escritura antes de preguntar al servidor; en el navegador no hace falta. */
@@ -221,9 +221,9 @@ export function Preguntar({
         </div>
       ) : (
         <>
-          <div className="mt-8">
-            <h2 className="font-bold">Prueba con</h2>
-            <ul className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-6 gap-4 md:flex md:items-baseline">
+            <h2 className="shrink-0 font-semibold">Prueba con</h2>
+            <ul className="flex flex-wrap gap-2 max-md:mt-3">
               {EJEMPLOS.map((e) => {
                 const ejemplo = { ...campos, texto: e };
                 return (

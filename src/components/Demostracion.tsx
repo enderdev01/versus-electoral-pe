@@ -30,10 +30,12 @@ export interface Escena {
 export function Demostracion({
   escenas,
   pasos,
+  titulo,
   children,
 }: {
   escenas: Escena[];
   pasos: string[];
+  titulo?: ReactNode;
   children: (escena: number, vuelta: number) => ReactNode;
 }) {
   const marco = useRef<HTMLDivElement>(null);
@@ -59,20 +61,29 @@ export function Demostracion({
     return () => window.clearTimeout(reloj);
   }, [corre, avance, ms]);
 
+  const dibujo = (
+    <div aria-hidden="true" className="select-none">
+      {children(escena, Math.floor(avance / escenas.length))}
+    </div>
+  );
+
   return (
     <div ref={marco} className="min-w-0">
-      <div aria-hidden="true" className="select-none">
-        {children(escena, Math.floor(avance / escenas.length))}
-      </div>
-      <div className="mt-4 flex items-start gap-3">
-        <ol className="grid min-w-0 flex-1 gap-3" style={{ gridTemplateColumns: `repeat(${pasos.length}, minmax(0, 1fr))` }}>
+      {!titulo && dibujo}
+      {/* Con título, los pasos van en su misma fila y encima del dibujo: así cabe todo en la primera pantalla. */}
+      <div className={titulo ? "mb-3 grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 md:grid-cols-[auto_1fr_auto]" : "mt-4 flex items-start gap-3"}>
+        {titulo}
+        <ol
+          className={`grid min-w-0 flex-1 gap-3 ${titulo ? "max-md:order-last max-md:col-span-2" : ""}`}
+          style={{ gridTemplateColumns: `repeat(${pasos.length}, minmax(0, 1fr))` }}
+        >
           {pasos.map((texto, i) => {
             // La barra dura lo que duran todas las escenas de su paso.
             const total = escenas.filter((e) => e.paso === i).reduce((suma, e) => suma + e.ms, 0);
             return (
               <li
                 key={texto}
-                className={`text-sm leading-snug transition-colors duration-300 sm:text-base ${i === paso ? "font-semibold text-tinta" : "text-tinta-2"}`}
+                className={`text-sm leading-snug transition-colors duration-200 ${titulo ? "" : "sm:text-base"} ${i === paso ? "font-semibold text-tinta" : "text-tinta-2"}`}
               >
                 <span className="mb-2 block h-1 overflow-hidden rounded-full bg-tinta/15">
                   <span
@@ -89,13 +100,14 @@ export function Demostracion({
           type="button"
           onClick={() => setPausada(!quieta)}
           aria-label={quieta ? "Reproducir la demostración" : "Pausar la demostración"}
-          className="-mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-tinta-2 transition-colors duration-200 hover:bg-tinta/10 hover:text-tinta"
+          className={`${titulo ? "" : "-mt-2"} inline-flex size-11 shrink-0 items-center justify-center rounded-full text-tinta-2 transition-colors duration-200 hover:bg-tinta/10 hover:text-tinta`}
         >
           <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
             <path d={quieta ? "M8 5.500v13l11-6.500-11-6.500Z" : "M7 5h3.500v14H7V5Zm6.500 0H17v14h-3.500V5Z"} />
           </svg>
         </button>
       </div>
+      {titulo && dibujo}
     </div>
   );
 }
