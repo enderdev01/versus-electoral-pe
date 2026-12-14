@@ -13,6 +13,9 @@ const IMMUTABLE_1Y = "public, max-age=31536000, immutable";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Título y canónica siempre dentro de <head>: por streaming quedan en el <body>
+  // hasta que corre el JavaScript.
+  htmlLimitedBots: /.*/,
   images: {
     // Las fotos no cambian: evita reoptimizar y re-servir desde el origen.
     minimumCacheTTL: 31536000,
