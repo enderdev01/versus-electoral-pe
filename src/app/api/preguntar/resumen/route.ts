@@ -6,8 +6,9 @@ import { resumirConIA } from "@/lib/resumen-ia";
 
 export const maxDuration = 30;
 
-// Cada pregunta distinta cuesta una llamada; repetida, la contesta la CDN.
-const CACHE = "public, s-maxage=604800, stale-while-revalidate=2592000";
+// Cada pregunta distinta cuesta una llamada; repetida, la contesta la CDN hasta
+// el siguiente despliegue. Nunca una copia vieja: sus [n] citan la lista actual.
+const CACHE = "public, max-age=0, s-maxage=604800";
 const SIN_CACHE = { "Cache-Control": "no-store" };
 
 // 60 y no menos: en Perú miles de teléfonos salen a internet con la misma IP.

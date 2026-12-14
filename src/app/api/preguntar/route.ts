@@ -2,8 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { buscarPropuestas } from "@/lib/buscar-propuestas";
 import { leerPregunta } from "@/lib/pregunta";
 
-// Los planes no cambian: la misma pregunta da siempre la misma lista.
-const CACHE = "public, s-maxage=86400, stale-while-revalidate=604800";
+// Solo la CDN, que se vacía en cada despliegue. Sin stale-while-revalidate: el
+// navegador mostraría una lista vieja junto a un resumen que cita la nueva.
+const CACHE = "public, max-age=0, s-maxage=86400";
 
 export function GET(req: NextRequest) {
   const leida = leerPregunta(req.nextUrl.searchParams);
