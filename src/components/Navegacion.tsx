@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 interface Seccion {
   href: string;
@@ -55,9 +55,19 @@ function esActiva(pathname: string, bajo: string[]): boolean {
   return bajo.some((base) => pathname === base || pathname.startsWith(`${base}/`));
 }
 
+/** La sección tocada se enciende en el acto, sin esperar a que su página llegue. */
+function useSeccionActual() {
+  const pathname = usePathname() ?? "/";
+  const [viaje, setViaje] = useState<{ desde: string; hacia: string } | null>(null);
+  return {
+    actual: viaje?.desde === pathname ? viaje.hacia : pathname,
+    irA: (hacia: string) => setViaje({ desde: pathname, hacia }),
+  };
+}
+
 /** Enlaces de la cabecera, desde md. */
 export function NavegacionCabecera() {
-  const pathname = usePathname() ?? "/";
+  const { actual, irA } = useSeccionActual();
   return (
     <nav aria-label="Secciones" className="hidden md:block">
       <ul className="flex items-center gap-1">
@@ -66,8 +76,9 @@ export function NavegacionCabecera() {
             <Link
               prefetch={false}
               href={s.href}
-              aria-current={esActiva(pathname, s.bajo) ? "page" : undefined}
-              className="flex min-h-11 items-center rounded-lg px-3 font-semibold text-tinta-2 transition-colors duration-150 hover:text-tinta aria-[current]:bg-cedula aria-[current]:text-tinta"
+              onNavigate={() => irA(s.href)}
+              aria-current={esActiva(actual, s.bajo) ? "page" : undefined}
+              className="flex min-h-11 items-center rounded-lg px-3 font-semibold text-tinta-2 transition-colors duration-200 hover:bg-papel hover:text-tinta aria-[current]:bg-cedula aria-[current]:text-tinta"
             >
               {s.label}
             </Link>
@@ -79,19 +90,23 @@ export function NavegacionCabecera() {
 }
 
 /**
- * Safari deja el anillo de foco en un <select> después de tocarlo. Se marca si
- * lo último fue un toque; globals.css lo usa y el teclado conserva su anillo.
+ * Los navegadores dejan el anillo de foco en un <select> después de elegir con
+ * el dedo o el mouse. data-puntero dice con qué se actuó por última vez:
+ * globals.css apaga ese anillo y el teclado conserva el suyo.
  */
-function useUltimoToque() {
+function useUltimoPuntero() {
   useEffect(() => {
-    const raiz = document.documentElement;
-    // touchstart y no pointerdown: Safari no avisa con pointerdown al abrir un <select>.
-    const alTocar = () => raiz.setAttribute("data-toque", "");
-    const alTeclear = () => raiz.removeAttribute("data-toque");
+    const { dataset } = document.documentElement;
+    const alTocar = () => void (dataset.puntero = "toque");
+    const alPulsar = (e: PointerEvent) => void (dataset.puntero = e.pointerType === "mouse" ? "mouse" : "toque");
+    const alTeclear = () => void delete dataset.puntero;
+    // touchstart además de pointerdown: Safari no avisa con pointerdown al abrir un <select>.
     addEventListener("touchstart", alTocar, { capture: true, passive: true });
+    addEventListener("pointerdown", alPulsar, { capture: true, passive: true });
     addEventListener("keydown", alTeclear, { capture: true });
     return () => {
       removeEventListener("touchstart", alTocar, { capture: true });
+      removeEventListener("pointerdown", alPulsar, { capture: true });
       removeEventListener("keydown", alTeclear, { capture: true });
     };
   }, []);
@@ -99,8 +114,8 @@ function useUltimoToque() {
 
 /** Barra inferior del teléfono: las cinco secciones al alcance del pulgar. */
 export function NavegacionMovil() {
-  useUltimoToque();
-  const pathname = usePathname() ?? "/";
+  useUltimoPuntero();
+  const { actual, irA } = useSeccionActual();
   return (
     <nav
       aria-label="Secciones"
@@ -112,8 +127,9 @@ export function NavegacionMovil() {
             <Link
               prefetch={false}
               href={s.href}
-              aria-current={esActiva(pathname, s.bajo) ? "page" : undefined}
-              className="flex h-16 select-none flex-col items-center justify-center gap-1 text-xs font-semibold text-tinta-2 active:bg-cedula aria-[current]:text-rojo max-[350px]:text-[0.6875rem]"
+              onNavigate={() => irA(s.href)}
+              aria-current={esActiva(actual, s.bajo) ? "page" : undefined}
+              className="flex h-16 select-none flex-col items-center justify-center gap-1 text-xs font-semibold text-tinta-2 transition-colors duration-200 active:bg-cedula active:duration-0 aria-[current]:text-rojo max-[350px]:text-[0.6875rem]"
             >
               <svg
                 viewBox="0 0 24 24"

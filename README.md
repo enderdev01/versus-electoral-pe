@@ -48,8 +48,10 @@ Abre [http://localhost:3000](http://localhost:3000). Antes de enviar cambios: `n
 |----------|-----|
 | `DATABASE_URL` | Postgres mediante pooler: candidatos y noticias de 2026 |
 | `DIRECT_URL` | Conexión directa para migraciones |
-| `OPENAI_API_KEY` | Resumen con IA en `/preguntar`. Sin ella, la página muestra las propuestas sin resumen |
-| `OPENAI_MODEL` | Modelo del resumen, `gpt-4o-mini` por defecto |
+| `ANTHROPIC_API_KEY` | Resumen con IA en `/preguntar`, con Claude Haiku 5.5. Cambiarla pide un despliegue nuevo |
+| `ANTHROPIC_MODEL` | Otro modelo de Claude para el resumen (opcional) |
+| `OPENAI_API_KEY` | Responde el resumen si no hay clave de Anthropic o si Claude falla. Sin ninguna de las dos, la página muestra las propuestas sin resumen |
+| `OPENAI_MODEL` | Modelo de OpenAI, `gpt-4o-mini` por defecto |
 | `OPENAI_BASE_URL` | Solo si se usa un servicio compatible con OpenAI en otra dirección |
 
 Las páginas de distrito, preguntas, versus a ciegas y guías no usan la base de datos: sus datos viajan en el repositorio. No hay tareas programadas; los titulares se piden a los canales RSS cuando la página se regenera, una vez por hora.

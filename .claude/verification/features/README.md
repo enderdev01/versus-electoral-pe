@@ -7,8 +7,8 @@ Values below were observed on 2026-12-14 against a local production build. Count
 | --- | --- | --- | --- |
 | Home | District picker with a live ballot of promises, blind versus, question box, headlines, dates and the 2026 archive | `node scripts/control.mjs screenshot /` | [pages.md](pages.md) |
 | District follow-up | `/distrito` and `/distrito/[distrito]`: who takes office, every promise with its box, ONPE result | `node scripts/control.mjs get /distrito/miraflores --expect "Lo que prometió"` | [pages.md](pages.md) |
-| Ask the plans | `/preguntar?q=&distrito=&ganadores=1`: proposals found plus an AI summary with citations | `node scripts/control.mjs get "/api/preguntar?q=serenazgo" --expect objetivo` | [pages.md](pages.md), [api.md](api.md) |
-| Blind versus | `/a-ciegas`: five rounds of real proposals, authors revealed at the end | `node scripts/control.mjs get /api/a-ciegas --expect rondas` | [pages.md](pages.md), [api.md](api.md) |
+| Ask the plans | `/preguntar?q=&distrito=&ganadores=1`: proposals appear while typing; Preguntar adds an AI summary with citations; a self-playing demo before typing | `node scripts/control.mjs get "/api/preguntar?q=serenazgo" --expect objetivo` | [pages.md](pages.md), [api.md](api.md) |
+| Blind versus | `/a-ciegas`: a self-playing demo, then five rounds of real proposals, authors revealed at the end | `node scripts/control.mjs get /api/a-ciegas --expect rondas` | [pages.md](pages.md), [api.md](api.md) |
 | Headlines | `/noticias`: RSS headlines of four outlets, filter by topic | `node scripts/control.mjs get /noticias` | [pages.md](pages.md) |
 | Guides | `/guias` and `/guias/[slug]` | `node scripts/control.mjs get /guias/revocatoria --expect "25%"` | [pages.md](pages.md) |
 | Elections archive | `/elecciones`: candidate search, both 2026 elections, official count, calendar | `node scripts/control.mjs screenshot /elecciones --full-page` | [pages.md](pages.md) |

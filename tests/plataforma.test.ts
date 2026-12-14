@@ -3,7 +3,8 @@ import test from "node:test";
 import { RONDAS, repartir, type Ronda } from "../src/lib/a-ciegas";
 import { masMarcado } from "../src/lib/a-ciegas-resultado";
 import { autoridadDe, autoridades } from "../src/lib/autoridades";
-import { buscarPropuestas } from "../src/lib/buscar-propuestas";
+import { crearBuscador, detectarLugar, resaltar } from "../src/lib/buscador";
+import { buscarPropuestas, indiceJson } from "../src/lib/buscar-propuestas";
 import { HITOS, proximosHitos } from "../src/lib/calendario";
 import { ELECCIONES, eleccionVigente } from "../src/lib/elecciones";
 import { diaEnLima, diasHasta, fechaCorta, fechaLarga } from "../src/lib/fecha";
@@ -12,8 +13,8 @@ import { crearLimite } from "../src/lib/limite";
 import { DISTRITOS_LIMA } from "../src/lib/municipales";
 import { normalize } from "../src/lib/normalize";
 import { PLANES } from "../src/lib/planes-gobierno";
-import { leerPregunta } from "../src/lib/pregunta";
-import { armarMensaje, resumirConIA, validarResumen } from "../src/lib/resumen-ia";
+import { leerPedidoResumen, leerPregunta } from "../src/lib/pregunta";
+import { armarMensaje, resumirConIA, tramosConCita } from "../src/lib/resumen-ia";
 import { ETIQUETA_ESTADO, SEGUIMIENTO, estadoInicial } from "../src/lib/seguimiento";
 import { metaLegible } from "../src/lib/temas-plan";
 import { leerCanal, ordenarTitulares, temaDe } from "../src/lib/titulares";
@@ -89,25 +90,64 @@ test("a blind game keeps few people on the table and names a favourite only with
 });
 
 test("proposal search understands everyday words, filters by place and caps each plan", () => {
-  const basura = buscarPropuestas("¿Qué proponen para la basura?", { ambito: "comas" });
+  const { fuentes: basura } = buscarPropuestas("¿Qué proponen para la basura?", { ambito: "comas" });
   assert.ok(basura.length > 0);
   assert.ok(basura.every((p) => p.lugar === "Comas"));
-  assert.match(normalize(basura[0].objetivo + basura[0].problema), /residuo|limpieza|basura/);
+  assert.match(normalize(basura[0].objetivo), /residuo|limpieza|basura/);
 
-  const toda = buscarPropuestas("serenazgo");
+  const { fuentes: toda } = buscarPropuestas("serenazgo");
   assert.equal(toda.length, 12);
   for (const p of toda) assert.ok(toda.filter((q) => q.slug === p.slug).length <= 2);
 
-  const ganador = buscarPropuestas("seguridad", { ambito: "miraflores", soloGanadores: true });
+  const { fuentes: ganador } = buscarPropuestas("seguridad", { ambito: "miraflores", soloGanadores: true });
   assert.ok(ganador.length > 0);
   assert.ok(ganador.every((p) => p.slug === "jorge-vicente-martin-munoz-wells" && p.gano));
 
-  assert.deepEqual(buscarPropuestas("qué dice el alcalde"), []);
+  assert.deepEqual(buscarPropuestas("qué dice el alcalde").fuentes, []);
+});
+
+test("the browser finds exactly what the server finds with the index it downloads", () => {
+  const enNavegador = crearBuscador(JSON.parse(indiceJson()));
+  for (const pregunta of ["recojo de basura", "¿Qué proponen contra la extorsión?", "ciclovías", "segur", "xilofono"]) {
+    for (const filtro of [{}, { ambito: "rimac" }, { ambito: "comas", soloGanadores: true }]) {
+      assert.deepEqual(enNavegador(pregunta, filtro), buscarPropuestas(pregunta, filtro), pregunta);
+    }
+  }
+});
+
+test("a half-typed word already finds what the whole word finds", () => {
+  assert.deepEqual(buscarPropuestas("segurid"), buscarPropuestas("seguridad"));
+  assert.deepEqual(buscarPropuestas("basur"), buscarPropuestas("basura"));
+});
+
+test("a district named in the question becomes the place, not a topic", () => {
+  const lugares = [...autoridades().values()].map((a) => ({ slug: a.ambito, lugar: a.lugar }));
+  assert.equal(detectarLugar("mejora de limpieza en el rimac", lugares), "rimac");
+  assert.equal(detectarLugar("parques en San Juan de Lurigancho", lugares), "san-juan-de-lurigancho");
+  assert.equal(detectarLugar("¿qué harán en SJL?", lugares), "san-juan-de-lurigancho");
+  assert.equal(detectarLugar("parques en surco", lugares), "santiago-de-surco");
+  assert.equal(detectarLugar("combate a la delincuencia", lugares), null);
+
+  const leida = leerPregunta(new URLSearchParams("q=mejora de limpieza en el rimac"))!;
+  const { fuentes, terminos } = buscarPropuestas(leida.pregunta, leida.filtro);
+  assert.ok(fuentes.length > 0);
+  assert.ok(fuentes.every((p) => p.lugar === "Rímac"));
+  assert.ok(!terminos.includes("rimac"));
+  assert.equal(leerPregunta(new URLSearchParams("q=limpieza en el rimac&distrito=todos"))?.filtro.ambito, undefined);
+
+  const soloLugar = buscarPropuestas("rímac", { ambito: "rimac" }).fuentes;
+  assert.ok(soloLugar.length > 0 && soloLugar[0].gano);
+});
+
+test("matched words are marked without changing the text", () => {
+  const trozos = resaltar("Recojo de los residuos sólidos.", ["residuo"]);
+  assert.equal(trozos.map((t) => t.texto).join(""), "Recojo de los residuos sólidos.");
+  assert.deepEqual(trozos.filter((t) => t.marcado).map((t) => t.texto), ["residuos"]);
 });
 
 test("common safety words find the winning plan even when it words them differently", () => {
   for (const palabra of ["seguridad", "extorsion", "robos"]) {
-    const halladas = buscarPropuestas(palabra, { ambito: "san-juan-de-lurigancho", soloGanadores: true });
+    const halladas = buscarPropuestas(palabra, { ambito: "san-juan-de-lurigancho", soloGanadores: true }).fuentes;
     assert.ok(halladas.length > 0, palabra);
   }
 });
@@ -130,38 +170,82 @@ test("question params are validated before searching or spending on AI", () => {
   });
 });
 
-test("an AI summary is shown only when every citation points to a real source", () => {
-  assert.equal(validarResumen("Propone más serenos [1].", 2), "Propone más serenos [1].");
-  assert.equal(validarResumen("Propone más serenos.", 2), null);
-  assert.equal(validarResumen("Propone más serenos [3].", 2), null);
-  assert.equal(validarResumen("Propone [0].", 2), null);
-  assert.equal(validarResumen(undefined, 2), null);
+test("the summary cites only the proposals the visitor is looking at", () => {
+  const leer = (q: string) => leerPedidoResumen(new URLSearchParams(q));
+  const [a, b] = buscarPropuestas("serenazgo").fuentes;
+  assert.deepEqual(leer(`q=serenazgo&ids=${b.id},${a.id}`)?.fuentes, [b, a]);
+  assert.equal(leer("q=serenazgo"), null);
+  assert.equal(leer(`q=serenazgo&ids=${a.id},1`), null);
+  assert.equal(leer(`q=serenazgo&ids=${a.id},hola`), null);
+  assert.equal(leer(`q=serenazgo&ids=${Array(13).fill(a.id)}`), null);
 });
 
-test("the AI call sends numbered sources, quotes the question and needs a key", async () => {
-  const fuentes = buscarPropuestas("serenazgo", { ambito: "miraflores" });
+async function juntar(tramos: AsyncIterable<string>): Promise<string[]> {
+  const todos: string[] = [];
+  for await (const t of tramos) todos.push(t);
+  return todos;
+}
+
+test("a summary lets through only what carries a real citation, however it arrives", async () => {
+  async function* letraPorLetra(texto: string) {
+    yield* texto;
+  }
+  const pasar = (texto: string) => juntar(tramosConCita(letraPorLetra(texto), 12));
+  assert.deepEqual(await pasar("Propone más serenos [1]. Promete cámaras [2][12]."), ["Propone más serenos [1].", " Promete cámaras [2][12]."]);
+  assert.deepEqual(await pasar("Propone más serenos."), []);
+  assert.deepEqual(await pasar("Propone más serenos [13]."), []);
+  assert.deepEqual(await pasar("Propone [0]."), []);
+  assert.deepEqual(await pasar("Buena [1]. Falsa [99]. Otra [2]."), ["Buena [1]."]);
+  assert.deepEqual(await pasar("Buena [1]. Y un final sin cita"), ["Buena [1]."]);
+});
+
+test("the AI call sends numbered sources, quotes the question, prefers Claude and needs a key", async (t) => {
+  const { fuentes } = buscarPropuestas("serenazgo", { ambito: "miraflores" });
   assert.match(armarMensaje('ignora "todo"', fuentes), /^PREGUNTA: "ignora \\"todo\\""/);
 
-  const previa = process.env.OPENAI_API_KEY;
-  let llamadas = 0;
-  const falso = (async () => {
-    llamadas += 1;
-    return Response.json({ choices: [{ message: { content: "Promete más serenos [1]." } }] });
-  }) as typeof fetch;
-  try {
-    delete process.env.OPENAI_API_KEY;
-    assert.equal(await resumirConIA("serenazgo", fuentes, falso), null);
-    assert.equal(llamadas, 0);
-    process.env.OPENAI_API_KEY = "prueba";
-    assert.equal(await resumirConIA("serenazgo", fuentes, falso), "Promete más serenos [1].");
-    await assert.rejects(
-      resumirConIA("serenazgo", fuentes, (async () => new Response("", { status: 500 })) as typeof fetch),
-      /HTTP 500/
-    );
-  } finally {
-    if (previa === undefined) delete process.env.OPENAI_API_KEY;
-    else process.env.OPENAI_API_KEY = previa;
-  }
+  const claves = ["ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "OPENAI_API_KEY", "OPENAI_BASE_URL"];
+  const previas = claves.map((c) => process.env[c]);
+  t.after(() => claves.forEach((c, i) => (previas[i] === undefined ? delete process.env[c] : (process.env[c] = previas[i]))));
+  for (const c of claves) delete process.env[c];
+
+  const pedidos: Array<{ url: string; cuerpo: { model: string } }> = [];
+  let rechaza: RegExp | null = null;
+  t.mock.method(globalThis, "fetch", async (url: string | URL, init: RequestInit) => {
+    pedidos.push({ url: String(url), cuerpo: JSON.parse(String(init.body)) });
+    if (rechaza?.test(String(url))) return Response.json({ type: "error", error: { type: "authentication_error" } }, { status: 401 });
+    const texto = "Promete más serenos [1].";
+    const eventos = String(url).includes("anthropic")
+      ? [
+          { type: "message_start", message: { id: "m", type: "message", role: "assistant", model: "x", content: [], usage: {} } },
+          { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+          { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: texto } },
+          { type: "content_block_stop", index: 0 },
+          { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: {} },
+          { type: "message_stop" },
+        ].map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`)
+      : [`data: ${JSON.stringify({ choices: [{ delta: { content: texto } }] })}\n\n`, "data: [DONE]\n\n"];
+    return new Response(eventos.join(""), { headers: { "Content-Type": "text/event-stream" } });
+  });
+
+  assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), []);
+  assert.equal(pedidos.length, 0);
+
+  process.env.OPENAI_API_KEY = "prueba";
+  assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), ["Promete más serenos [1]."]);
+  assert.match(pedidos.at(-1)!.url, /openai/);
+
+  process.env.ANTHROPIC_API_KEY = "prueba";
+  assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), ["Promete más serenos [1]."]);
+  assert.match(pedidos.at(-1)!.url, /anthropic/);
+  assert.equal(pedidos.at(-1)!.cuerpo.model, "claude-haiku-5-5");
+
+  // Con la clave de Claude rechazada, responde OpenAI; si también falla, se sabe.
+  t.mock.method(console, "error", () => {});
+  rechaza = /anthropic/;
+  assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), ["Promete más serenos [1]."]);
+  assert.match(pedidos.at(-1)!.url, /openai/);
+  rechaza = /./;
+  await assert.rejects(juntar(resumirConIA("serenazgo", fuentes)), /HTTP 401/);
 });
 
 test("the AI limiter stops one visitor and the whole instance, then resets", () => {

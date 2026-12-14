@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { OpcionCiega, Ronda } from "@/lib/a-ciegas";
 import { masMarcado } from "@/lib/a-ciegas-resultado";
 import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
@@ -11,8 +11,14 @@ import { CandidatoAvatar } from "./CandidatoAvatar";
 import { Casilla } from "./Casilla";
 import { Compartir } from "./Compartir";
 
-/** Tiempo para ver el aspa trazada antes de pasar a la ronda siguiente. */
-const PAUSA_MS = 650;
+/** Tiempo para ver el aspa trazada, que tarda 320 ms, antes de pasar a la ronda siguiente. */
+const PAUSA_MS = 480;
+
+async function pedirRondas(distrito: string): Promise<Ronda[]> {
+  const respuesta = await fetch(`/api/a-ciegas?distrito=${distrito}`);
+  if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+  return ((await respuesta.json()) as { rondas: Ronda[] }).rondas;
+}
 
 type Partida =
   | { fase: "inicio" }
@@ -21,7 +27,7 @@ type Partida =
   | { fase: "jugando"; rondas: Ronda[]; elegidas: number[] }
   | { fase: "final"; rondas: Ronda[]; elegidas: number[] };
 
-export function VersusACiegas({ lugares }: { lugares: Array<{ slug: string; lugar: string }> }) {
+export function VersusACiegas({ lugares, children }: { lugares: Array<{ slug: string; lugar: string }>; children?: ReactNode }) {
   const enlazado = useParametro("distrito");
   const guardado = useMiDistrito();
   const [elegido, setElegido] = useState<string | null>(null);
@@ -30,12 +36,30 @@ export function VersusACiegas({ lugares }: { lugares: Array<{ slug: string; luga
   const lugar =
     [elegido, enlazado, guardado].map((s) => lugares.find((l) => l.slug === s)).find(Boolean) ?? lugares[0];
 
+  // Las cartas se reparten mientras se lee la página: Empezar no espera a la red.
+  const reparto = useRef<{ slug: string; rondas: Promise<Ronda[]> } | null>(null);
+  const repartir = useCallback((slug: string) => {
+    if (reparto.current?.slug !== slug) {
+      const nuevo = { slug, rondas: pedirRondas(slug) };
+      reparto.current = nuevo;
+      // Si falló, el siguiente intento vuelve a pedirlas.
+      nuevo.rondas.catch(() => {
+        if (reparto.current === nuevo) reparto.current = null;
+      });
+    }
+    return reparto.current!.rondas;
+  }, []);
+
+  const enInicio = partida.fase === "inicio";
+  useEffect(() => {
+    if (enInicio) void repartir(lugar.slug).catch(() => {});
+  }, [enInicio, lugar.slug, repartir]);
+
   const empezar = useCallback(async () => {
     setPartida({ fase: "cargando" });
     try {
-      const respuesta = await fetch(`/api/a-ciegas?distrito=${lugar.slug}`);
-      if (!respuesta.ok) throw new Error();
-      const { rondas } = (await respuesta.json()) as { rondas: Ronda[] };
+      const rondas = await repartir(lugar.slug);
+      reparto.current = null;
       setPartida(
         rondas.length > 0
           ? { fase: "jugando", rondas, elegidas: [] }
@@ -44,7 +68,7 @@ export function VersusACiegas({ lugares }: { lugares: Array<{ slug: string; luga
     } catch {
       setPartida({ fase: "error", mensaje: "No pudimos repartir las propuestas. Revisa tu conexión." });
     }
-  }, [lugar]);
+  }, [lugar, repartir]);
 
   function elegir(indice: number) {
     setPartida((p) => {
@@ -64,33 +88,36 @@ export function VersusACiegas({ lugares }: { lugares: Array<{ slug: string; luga
   }
 
   return (
-    <div className="contenedor max-w-4xl py-10 sm:py-14">
-      <h1 className="titular text-5xl sm:text-6xl">Versus a ciegas</h1>
-      <p className="mt-4 max-w-2xl text-lg text-tinta-2">
-        Verás dos propuestas reales sobre el mismo tema, sin nombre ni partido. Marca la que prefieres. Después de cinco rondas te
-        decimos de quién era cada una.
-      </p>
-      <form
-        className="mt-7 max-w-lg"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void empezar();
-        }}
-      >
-        <label htmlFor="ciegas-distrito" className="mb-2 block font-bold">Candidatos de</label>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <select id="ciegas-distrito" className="campo" value={lugar.slug} onChange={(event) => setElegido(event.target.value)}>
-            {lugares.map((l) => (
-              <option key={l.slug} value={l.slug}>{l.lugar}</option>
-            ))}
-          </select>
-          <button type="submit" disabled={partida.fase === "cargando"} className="boton shrink-0">
-            {partida.fase === "cargando" ? "Repartiendo…" : "Empezar"}
-          </button>
-        </div>
-      </form>
-      {partida.fase === "error" && <p role="alert" className="mt-5 font-semibold text-rojo-2">{partida.mensaje}</p>}
-      <p className="mt-8 max-w-2xl text-tinta-2">No es una encuesta: no guardamos ni publicamos lo que eliges.</p>
+    <div className="contenedor grid gap-12 py-10 sm:py-14 lg:grid-cols-[1fr_1.35fr] lg:items-center lg:gap-14">
+      <div className="min-w-0">
+        <h1 className="titular text-5xl sm:text-6xl">Versus a ciegas</h1>
+        <p className="mt-4 max-w-2xl text-lg text-tinta-2">
+          Verás dos propuestas reales sobre el mismo tema, sin nombre ni partido. Marca la que prefieres. Después de cinco rondas te
+          decimos de quién era cada una.
+        </p>
+        <form
+          className="mt-7 max-w-lg"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void empezar();
+          }}
+        >
+          <label htmlFor="ciegas-distrito" className="mb-2 block font-bold">Candidatos de</label>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <select id="ciegas-distrito" className="campo" value={lugar.slug} onChange={(event) => setElegido(event.target.value)}>
+              {lugares.map((l) => (
+                <option key={l.slug} value={l.slug}>{l.lugar}</option>
+              ))}
+            </select>
+            <button type="submit" disabled={partida.fase === "cargando"} className="boton shrink-0">
+              {partida.fase === "cargando" ? "Repartiendo…" : "Empezar"}
+            </button>
+          </div>
+        </form>
+        {partida.fase === "error" && <p role="alert" className="mt-5 font-semibold text-rojo-2">{partida.mensaje}</p>}
+        <p className="mt-8 max-w-2xl text-tinta-2">No es una encuesta: no guardamos ni publicamos lo que eliges.</p>
+      </div>
+      {children}
     </div>
   );
 }
@@ -132,7 +159,8 @@ function Mesa({ ronda, numero, total, alElegir }: { ronda: Ronda; numero: number
             aria-pressed={marcada === i}
             disabled={marcada !== null}
             onClick={() => setMarcada(i)}
-            className="flex items-start justify-between gap-4 rounded-xl border-2 border-tinta bg-hoja p-5 text-left transition-[background-color,opacity,scale] duration-150 hover:bg-cedula active:scale-[0.985] disabled:cursor-default aria-pressed:bg-cedula disabled:[&:not([aria-pressed=true])]:opacity-50 sm:min-h-64 sm:p-6"
+            style={{ "--retraso": `${i * 50}ms` } as CSSProperties}
+            className="entrar flex items-start justify-between gap-4 rounded-xl border-2 border-tinta bg-hoja p-5 text-left transition-[background-color,opacity,scale] duration-200 hover:bg-cedula active:scale-[0.985] disabled:cursor-default aria-pressed:bg-cedula disabled:[&:not([aria-pressed=true])]:opacity-50 sm:min-h-64 sm:p-6"
           >
             <span className="min-w-0">
               <span className="block text-xl font-semibold leading-snug">{o.objetivo}</span>
@@ -172,8 +200,8 @@ function Resultado({ rondas, elegidas, lugar, otraVez }: { rondas: Ronda[]; eleg
             <h2 className="font-bold">{TEMAS_PLAN[ronda.dimension] ?? ronda.dimension}</h2>
             <div className="mt-3 grid gap-5 sm:grid-cols-2">
               {/* La elegida va primero. */}
-              <Revelada opcion={ronda.opciones[elegidas[i]]} elegida />
-              <Revelada opcion={ronda.opciones[1 - elegidas[i]]} />
+              <Revelada opcion={ronda.opciones[elegidas[i]]} orden={i} elegida />
+              <Revelada opcion={ronda.opciones[1 - elegidas[i]]} orden={i} />
             </div>
           </li>
         ))}
@@ -186,7 +214,10 @@ function Resultado({ rondas, elegidas, lugar, otraVez }: { rondas: Ronda[]; eleg
   );
 }
 
-function Revelada({ opcion, elegida = false }: { opcion: OpcionCiega; elegida?: boolean }) {
+/** Los nombres se descubren de arriba abajo, cada vez más seguido; primero el de la propuesta elegida. */
+const REVELAR_MS = [250, 430, 570, 680, 770];
+
+function Revelada({ opcion, orden, elegida = false }: { opcion: OpcionCiega; orden: number; elegida?: boolean }) {
   return (
     <div className="flex gap-3">
       <Casilla marcada={elegida} className="size-8" />
@@ -195,7 +226,12 @@ function Revelada({ opcion, elegida = false }: { opcion: OpcionCiega; elegida?: 
           <span className="sr-only">{elegida ? "Elegiste: " : "No elegiste: "}</span>
           {opcion.objetivo}
         </p>
-        <Link prefetch={false} href={`/alcaldes/${opcion.candidato.slug}`} className="group mt-3 flex min-h-11 items-center gap-3">
+        <Link
+          prefetch={false}
+          href={`/alcaldes/${opcion.candidato.slug}`}
+          style={{ "--retraso": `${REVELAR_MS[orden] + (elegida ? 0 : 60)}ms` } as CSSProperties}
+          className="entrar group mt-3 flex min-h-11 items-center gap-3"
+        >
           <CandidatoAvatar slug={opcion.candidato.slug} nombre={opcion.candidato.nombre} size={44} />
           <span className="min-w-0">
             <span className="block font-bold leading-tight underline-offset-4 group-hover:underline">{opcion.candidato.nombre}</span>

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DemoPreguntar } from "@/components/DemoPreguntar";
 import { Preguntar } from "@/components/Preguntar";
 import { autoridades } from "@/lib/autoridades";
+import { buscarPropuestas, urlIndice } from "@/lib/buscar-propuestas";
+import { hayIA } from "@/lib/resumen-ia";
 import { SITE_URL } from "@/lib/site";
 
 // Los datos viajan con el despliegue: no cambian solos.
@@ -14,17 +17,40 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/preguntar` },
 };
 
+const EJEMPLO = "recojo de basura";
+
 export default function PreguntarPage() {
   const lugares = [...autoridades().values()].map((a) => ({ slug: a.ambito, lugar: a.lugar, conPlan: a.plan !== null }));
+  const ejemplo = buscarPropuestas(EJEMPLO, { limite: 3 });
   return (
     <div className="contenedor max-w-4xl py-10 sm:py-14">
       <h1 className="titular text-4xl sm:text-5xl">Pregúntale a los planes</h1>
       <p className="mt-4 max-w-2xl text-lg text-tinta-2">
         Escribe un tema como lo dirías en la calle. Buscamos en las 7,020 propuestas que los candidatos a alcalde registraron en el JNE.
       </p>
-      <Suspense>
-        <Preguntar lugares={lugares} />
+      <Suspense fallback={<FormularioEnEspera />}>
+        <Preguntar lugares={lugares} urlIndice={urlIndice()} conIA={hayIA()}>
+          <section aria-labelledby="como-responde" className="mt-12">
+            <h2 id="como-responde" className="titular text-2xl sm:text-3xl">Así te responde</h2>
+            <div className="mt-5">
+              <DemoPreguntar pregunta={EJEMPLO} {...ejemplo} />
+            </div>
+          </section>
+        </Preguntar>
       </Suspense>
     </div>
+  );
+}
+
+/** El mismo formulario en el HTML inicial: ocupa su lugar y funciona aunque el código no haya llegado. */
+function FormularioEnEspera() {
+  return (
+    <form action="/preguntar" className="mt-7">
+      <label htmlFor="pregunta-en-espera" className="mb-2 block font-bold">¿Qué quieres saber?</label>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <input id="pregunta-en-espera" name="q" type="search" required minLength={3} placeholder="Ejemplo: limpieza en el Rímac" className="campo" />
+        <button type="submit" className="boton shrink-0">Preguntar</button>
+      </div>
+    </form>
   );
 }

@@ -14,7 +14,7 @@ Vercel's `VERCEL_ENV` are `production`.
 
 | Event | Trigger | Parameters |
 | --- | --- | --- |
-| `question_asked` | `/preguntar` shows the proposals found. | `query_length`, `result_count` |
+| `question_asked` | A question is sent on `/preguntar` (Enter, Preguntar, an example or a shared link) and its proposals are shown. Typing alone sends nothing. | `query_length`, `result_count` |
 | `blind_versus_completed` | The fifth round of `/a-ciegas` is answered. | none |
 | `share_clicked` | A share button is pressed. | none |
 

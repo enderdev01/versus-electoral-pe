@@ -1,9 +1,10 @@
+import Form from "next/form";
 import Link from "next/link";
-import { Casilla } from "@/components/Casilla";
+import { DemoCiegas } from "@/components/DemoCiegas";
 import { Hitos } from "@/components/Hitos";
 import { ListaTitulares } from "@/components/ListaTitulares";
 import { PortadaDistrito, type CedulaPortada } from "@/components/PortadaDistrito";
-import { repartir } from "@/lib/a-ciegas";
+import { rondaDeMuestra } from "@/lib/a-ciegas";
 import { autoridades } from "@/lib/autoridades";
 import { proximosHitos } from "@/lib/calendario";
 import { ELECCIONES, eleccionVigente } from "@/lib/elecciones";
@@ -51,7 +52,7 @@ export default async function Home() {
   const opciones = cedulas();
   const vigente = eleccionVigente(ahora);
   const faltan = diasHasta(PERIODO.inicio, ahora);
-  const [duelo] = repartir();
+  const duelo = rondaDeMuestra();
 
   return (
     <>
@@ -88,17 +89,7 @@ export default async function Home() {
               </p>
               <Link prefetch={false} href="/a-ciegas" className="boton mt-6 max-sm:w-full">Jugar</Link>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {duelo.opciones.map((o) => (
-                <li key={o.id} className="flex flex-col justify-between gap-6 rounded-xl bg-hoja p-5">
-                  <p className="line-clamp-6 text-lg font-semibold leading-snug">{o.objetivo}</p>
-                  <span className="flex items-center gap-3 text-tinta-2">
-                    <Casilla className="size-9" />
-                    Candidato oculto
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <DemoCiegas duelo={duelo} />
           </div>
         </section>
       )}
@@ -109,7 +100,7 @@ export default async function Home() {
           <p className="mt-4 text-lg text-tinta-2">
             Busca en 7,020 propuestas registradas en el JNE. La IA las resume y te dice de cuál sale cada frase.
           </p>
-          <form action="/preguntar" className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Form action="/preguntar" prefetch={false} className="mt-6 flex flex-col gap-3 sm:flex-row">
             <label htmlFor="portada-pregunta" className="sr-only">Tu pregunta</label>
             <input
               id="portada-pregunta"
@@ -123,7 +114,7 @@ export default async function Home() {
               className="campo"
             />
             <button type="submit" className="boton shrink-0">Preguntar</button>
-          </form>
+          </Form>
           <ul className="mt-4 flex flex-wrap gap-2">
             {EJEMPLOS.map((e) => (
               <li key={e}>

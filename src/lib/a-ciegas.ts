@@ -54,6 +54,12 @@ function elegibles(candidato: CandidatoMunicipal, dimension: string, largoMax: n
   );
 }
 
+/** Una ronda real para la demostración: la de textos más cortos, que se lee en dos segundos. */
+export function rondaDeMuestra(): Ronda | undefined {
+  const largo = ({ opciones: [a, b] }: Ronda) => Math.max(a.objetivo.length, b.objetivo.length);
+  return repartir().sort((a, b) => largo(a) - largo(b))[0];
+}
+
 /**
  * Reparte las rondas de una partida. Cada ronda enfrenta a dos candidatos
  * distintos del mismo ámbito sobre el mismo tema y ninguna propuesta se repite.
