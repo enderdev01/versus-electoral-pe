@@ -119,8 +119,8 @@ function guion(escenario: HTMLElement): Guion {
           { t: parte + 480, opacity: 1, transform: "translate(0px, 0px) scale(1)" },
         ],
       ],
-      // La foto se va de la tarjeta; queda el número, como en la lista de verdad.
-      [numero.querySelector("[data-foto]")!, [{ t: parte, opacity: 1 }, { t: parte + 1, opacity: 0 }]],
+      // La foto se va de la tarjeta y deja su rastro.
+      [numero.querySelector("[data-foto]")!, [{ t: parte, opacity: 1 }, { t: parte + 1, opacity: 0.3 }]],
       [numero, [{ t: parte - 60, transform: "scale(1)", easing: "ease-out" }, { t: parte + 40, transform: "scale(1.12)", easing: SALIDA }, { t: parte + 320, transform: "scale(1)" }]]
     );
   }
