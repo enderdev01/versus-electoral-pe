@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { PropuestaHallada } from "@/lib/buscador";
 import { centro, Demostracion, en, MOVER, Puntero, SALIDA, type Guion } from "./Demostracion";
+import { PersonaCitada } from "./ResumenIA";
 import { Resaltado } from "./TextoPlegable";
 
 export interface EjemploPregunta {
@@ -92,7 +93,7 @@ function guion(escenario: HTMLElement): Guion {
     }
   }
 
-  // El resumen sale palabra por palabra y cada número viaja de su tarjeta a la frase que respalda.
+  // El resumen sale palabra por palabra y cada persona viaja de su tarjeta a lo que propone.
   for (const [f, frase] of frases.entries()) {
     const empieza = f === 0 ? resume - 60 : resume + (f - 1) * porFrase + 90;
     const palabras = frase.querySelectorAll("[data-palabra]");
@@ -106,18 +107,21 @@ function guion(escenario: HTMLElement): Guion {
     const origen = centro(escenario, numero);
     const destino = centro(escenario, citas[f - 1]);
     const [dx, dy] = [origen.x - destino.x, origen.y + desplome(f - 1) - destino.y];
-    const parte = Math.max(empieza + palabras.length * 28 - 160, baja + 560);
+    // La cara llega primero y sus palabras la siguen.
+    const parte = Math.max(empieza - 140, baja + 300 + f * 60);
     pistas.push(
       [
         citas[f - 1],
         [
           { t: parte, opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(1)` },
           { t: parte + 1, opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(1)`, easing: "cubic-bezier(0.5, 0, 0.75, 0.6)" },
-          { t: parte + 170, opacity: 1, transform: `translate(${dx * 0.62}px, ${dy * 0.42}px) scale(1.35)`, easing: SALIDA },
+          { t: parte + 170, opacity: 1, transform: `translate(${dx * 0.62}px, ${dy * 0.42}px) scale(1.2)`, easing: SALIDA },
           { t: parte + 480, opacity: 1, transform: "translate(0px, 0px) scale(1)" },
         ],
       ],
-      [numero, [{ t: parte - 60, transform: "scale(1)", easing: "ease-out" }, { t: parte + 40, transform: "scale(1.3)", easing: SALIDA }, { t: parte + 320, transform: "scale(1)" }]]
+      // La foto se va de la tarjeta; queda el número, como en la lista de verdad.
+      [numero.querySelector("[data-foto]")!, [{ t: parte, opacity: 1 }, { t: parte + 1, opacity: 0 }]],
+      [numero, [{ t: parte - 60, transform: "scale(1)", easing: "ease-out" }, { t: parte + 40, transform: "scale(1.12)", easing: SALIDA }, { t: parte + 320, transform: "scale(1)" }]]
     );
   }
   pistas.push([todas("resumen")[0], [{ t: 0, opacity: 0 }, { t: 1, opacity: 1 }, { t: final, opacity: 1, easing: "ease-in" }, { t: final + 180, opacity: 0 }]]);
@@ -146,13 +150,21 @@ function guion(escenario: HTMLElement): Guion {
   return { dura: final + 360, comienzo: 1480, quieto: citada - 90, pistas };
 }
 
+function PorPalabras({ texto }: { texto: string }) {
+  return texto.split(" ").map((palabra, i) => (
+    <span key={i}>
+      <span data-palabra className="inline-block">{palabra}</span>{" "}
+    </span>
+  ));
+}
+
 /** Cómo responde /preguntar, con búsquedas reales. El resumen del dibujo solo cita las propuestas, sin inventar. */
 export function DemoPreguntar({ titulo, ejemplos }: { titulo: ReactNode; ejemplos: EjemploPregunta[] }) {
   return (
     <Demostracion
       guion={guion}
       titulo={titulo}
-      explicacion="Demostración: escribes con tus palabras, las propuestas aparecen mientras escribes y, al preguntar, la IA las resume con un número que lleva a cada fuente."
+      explicacion="Demostración: escribes con tus palabras, las propuestas aparecen mientras escribes y, al preguntar, la IA dice qué proponen, con la foto de cada persona y el número que lleva a su propuesta."
     >
       {(vuelta) => {
         const { pregunta, fuentes, terminos } = ejemplos[vuelta % ejemplos.length];
@@ -172,33 +184,29 @@ export function DemoPreguntar({ titulo, ejemplos }: { titulo: ReactNode; ejemplo
               </span>
             </div>
             <div className="relative mt-2.5 h-72 md:h-44 lg:h-37">
-              <p data-pieza="resumen" className="absolute inset-x-1 top-0 z-10 text-[0.9375rem] leading-relaxed opacity-0">
-                {["Ejemplo de resumen.", ...fuentes.map((f) => `${f.candidato} propone “${recortar(f.objetivo)}”`)].map((frase, i) => (
-                  <span key={i} data-pieza="frase" className="max-md:nth-[4]:hidden">
-                    {frase.split(" ").map((palabra, j) => (
-                      <span key={j}>
-                        <span data-palabra className={`inline-block ${i === 0 ? "font-bold" : ""}`}>{palabra}</span>{" "}
+              <div data-pieza="resumen" className="absolute inset-x-1 top-0.5 z-10 opacity-0">
+                <p data-pieza="frase" className="titular text-xl">
+                  <PorPalabras texto={`Qué proponen sobre ${pregunta}`} />
+                </p>
+                <div className="mt-2 grid gap-2 md:grid-cols-3">
+                  {fuentes.map((f, i) => (
+                    <div key={f.id} data-pieza="frase" className="flex gap-2 max-md:nth-[3]:hidden">
+                      <span data-pieza="cita" className="h-max">
+                        <PersonaCitada persona={f} numero={i + 1} size={40} />
                       </span>
-                    ))}
-                    {i > 0 && (
-                      <>
-                        <span data-pieza="cita" className="inline-flex size-6 items-center justify-center rounded bg-rojo text-sm font-bold text-white">
-                          {i}
-                        </span>{" "}
-                      </>
-                    )}
-                  </span>
-                ))}
-              </p>
+                      <p className="min-w-0 text-[0.9375rem] font-semibold leading-snug">
+                        <PorPalabras texto={recortar(f.objetivo)} />
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
               <ul className="grid h-full grid-cols-1 gap-2 max-md:grid-rows-2 md:grid-cols-3">
                 {fuentes.map((f, i) => (
                   <li key={f.id} data-pieza="tarjeta" className="min-h-0 rounded-lg bg-hoja max-md:nth-[3]:hidden">
                     <div className="flex h-13 items-center gap-2.5 px-3">
-                      <span
-                        data-pieza="numero"
-                        className="inline-flex size-6 shrink-0 items-center justify-center rounded bg-rojo text-sm font-bold text-white"
-                      >
-                        {i + 1}
+                      <span data-pieza="numero">
+                        <PersonaCitada persona={f} numero={i + 1} size={36} />
                       </span>
                       <span className="min-w-0 text-sm leading-tight">
                         <span className="block truncate font-semibold">{f.candidato}</span>

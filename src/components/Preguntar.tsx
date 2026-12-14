@@ -213,7 +213,7 @@ export function Preguntar({
           ) : (
             <>
               {conIA && esEnviada && alDia && (
-                <ResumenIA key={`${clave} ${resultado.fuentes.map((f) => f.id)}`} pregunta={pregunta} ids={resultado.fuentes.map((f) => f.id)} />
+                <ResumenIA key={`${clave} ${resultado.fuentes.map((f) => f.id)}`} pregunta={pregunta} fuentes={resultado.fuentes} />
               )}
               <Lista hallazgo={resultado} invitar={conIA && !esEnviada} />
             </>
@@ -301,7 +301,7 @@ function Lista({ hallazgo: { fuentes, terminos }, invitar }: { hallazgo: Hallazg
       <h2 aria-live="polite" className="titular text-2xl sm:text-3xl">
         {fuentes.length === 1 ? "1 propuesta encontrada" : `${fuentes.length} propuestas encontradas`}
       </h2>
-      {invitar && <p className="mt-2 text-tinta-2">Pulsa Preguntar y la IA las resume en pocas frases.</p>}
+      {invitar && <p className="mt-2 text-tinta-2">Pulsa Preguntar y la IA te dice en qué coinciden y quién propone qué.</p>}
       <ol className="mt-4">
         {fuentes.map((f, i) => (
           <li key={f.id} id={`fuente-${i + 1}`} className="fuente flex scroll-mt-24 gap-4 border-t border-linea py-5">

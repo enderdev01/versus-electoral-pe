@@ -14,7 +14,8 @@ import { DISTRITOS_LIMA } from "../src/lib/municipales";
 import { normalize } from "../src/lib/normalize";
 import { PLANES } from "../src/lib/planes-gobierno";
 import { leerPedidoResumen, leerPregunta } from "../src/lib/pregunta";
-import { armarMensaje, resumirConIA, tramosConCita } from "../src/lib/resumen-ia";
+import { leerResumen, lineasComprobadas } from "../src/lib/resumen";
+import { armarMensaje, resumirConIA } from "../src/lib/resumen-ia";
 import { ETIQUETA_ESTADO, SEGUIMIENTO, estadoInicial } from "../src/lib/seguimiento";
 import { metaLegible } from "../src/lib/temas-plan";
 import { bajadaDe, titularSinMedio } from "../src/lib/texto-noticia";
@@ -187,18 +188,33 @@ async function juntar(tramos: AsyncIterable<string>): Promise<string[]> {
   return todos;
 }
 
-test("a summary lets through only what carries a real citation, however it arrives", async () => {
+test("a summary lets through only what a real source backs, however it arrives", async () => {
   async function* letraPorLetra(texto: string) {
     yield* texto;
   }
-  const pasar = (texto: string) => juntar(tramosConCita(letraPorLetra(texto), 12));
-  assert.deepEqual(await pasar("Propone más serenos [1]. Promete cámaras [2][12]."), ["Propone más serenos [1].", " Promete cámaras [2][12]."]);
-  assert.deepEqual(await pasar("Propone más serenos."), []);
-  assert.deepEqual(await pasar("Propone más serenos [13]."), []);
-  assert.deepEqual(await pasar("Propone [0]."), []);
-  assert.deepEqual(await pasar("Buena [1]. Falsa [99]. Otra [2]."), ["Buena [1].", " Otra [2]."]);
-  assert.deepEqual(await pasar("Buena [1]. Y un final sin cita"), ["Buena [1]."]);
+  const pasar = (texto: string) => juntar(lineasComprobadas(letraPorLetra(texto), ["Contratar 1,000 serenos", "Poner 03 cámaras. Meta: 95.5%"]));
+  const bueno = "# Proponen vigilar más\n## Más serenos\n[1] Contratar 1000 serenos\n## Cámaras\n[2] Poner 3 cámaras, al 95,5%\n";
+  assert.equal((await pasar(bueno)).join(""), bueno);
+  assert.equal((await pasar(`${bueno.trimEnd()}`)).join(""), bueno);
+  assert.equal((await pasar(bueno.replaceAll("[", "- **[").replaceAll("]", "]**"))).join(""), bueno);
+  // Sin idea, sin cita, con dos citas, de una fuente que no existe o con una cifra que su fuente no dice: no pasa.
+  assert.deepEqual(await pasar("# Sin respuesta"), []);
+  assert.deepEqual(await pasar("[1] Contratar serenos"), []);
+  assert.deepEqual(await pasar("## Idea\nContratar serenos\n[0] Uno\n[3] Otro\n[1][2] Los dos\n[1] Contratar 100 serenos"), []);
+  // La idea que se queda sin propuestas no deja su título; la respuesta con una cifra inventada tampoco sale.
+  assert.deepEqual(await pasar("# 9 proponen\n## Falsa\n[9] Nada\n## Buena\n[2] Poner cámaras"), ["## Buena\n[2] Poner cámaras\n"]);
 });
+
+test("the page reads a summary while it is still arriving", () => {
+  const texto = "# Proponen vigilar más\n## Más serenos\n[1] Contratar serenos\n[4] Patrullar a pie\n## Cám";
+  assert.deepEqual(leerResumen(texto), {
+    respuesta: "Proponen vigilar más",
+    ideas: [{ titulo: "Más serenos", apoyos: [{ fuente: 1, detalle: "Contratar serenos" }, { fuente: 4, detalle: "Patrullar a pie" }] }],
+  });
+  assert.deepEqual(leerResumen(""), { respuesta: "", ideas: [] });
+});
+
+const RESUMEN = "# Proponen más serenos\n## Patrullaje\n[1] Contratar serenos\n";
 
 test("the AI call sends numbered sources, quotes the question, prefers Claude and needs a key", async (t) => {
   const { fuentes } = buscarPropuestas("serenazgo", { ambito: "miraflores" });
@@ -215,7 +231,7 @@ test("the AI call sends numbered sources, quotes the question, prefers Claude an
   t.mock.method(globalThis, "fetch", async (url: string | URL, init: RequestInit) => {
     pedidos.push({ url: String(url), cuerpo: JSON.parse(String(init.body)) });
     if (rechaza?.test(String(url))) return Response.json({ type: "error", error: { type: "authentication_error" } }, { status: 401 });
-    const texto = "Promete más serenos [1].";
+    const texto = RESUMEN;
     const eventos = String(url).includes("anthropic")
       ? [
           { type: "message_start", message: { id: "m", type: "message", role: "assistant", model: "x", content: [], usage: {} } },
@@ -233,11 +249,11 @@ test("the AI call sends numbered sources, quotes the question, prefers Claude an
   assert.equal(pedidos.length, 0);
 
   process.env.OPENAI_API_KEY = "prueba";
-  assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), ["Promete más serenos [1]."]);
+  assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), [RESUMEN]);
   assert.match(pedidos.at(-1)!.url, /openai/);
 
   process.env.ANTHROPIC_API_KEY = "prueba";
-  assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), ["Promete más serenos [1]."]);
+  assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), [RESUMEN]);
   assert.match(pedidos.at(-1)!.url, /anthropic/);
   assert.equal(pedidos.at(-1)!.cuerpo.model, "claude-haiku-5-5");
 
@@ -251,7 +267,7 @@ test("the AI call sends numbered sources, quotes the question, prefers Claude an
   // Con la clave de Claude rechazada, responde OpenAI; si también falla, se sabe.
   t.mock.method(console, "error", () => {});
   rechaza = /anthropic/;
-  assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), ["Promete más serenos [1]."]);
+  assert.deepEqual(await juntar(resumirConIA("serenazgo", fuentes)), [RESUMEN]);
   assert.match(pedidos.at(-1)!.url, /openai/);
   rechaza = /./;
   await assert.rejects(juntar(resumirConIA("serenazgo", fuentes)), /HTTP 401/);
