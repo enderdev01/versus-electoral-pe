@@ -71,7 +71,29 @@ export function OfficialCount({ conteo: inicial }: { conteo: ConteoOficialView }
 
       <ActasProgress ambito={ambito} />
 
-      {ambito.filas.length > 0 && (
+      {ambito.filas.length > 0 && ambito.proclamacion && (
+        <div className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-gray-200">
+          <p>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-red-400">{ambito.proclamacion.titulo}</span>
+            <br />
+            <span className="text-lg font-black text-white">{ambito.proclamacion.nombre}</span>
+            {ambito.proclamacion.partido ? ` · ${ambito.proclamacion.partido}` : ""}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-gray-300">
+            {ambito.proclamacion.nota}{" "}
+            <a
+              href={ambito.proclamacion.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-white"
+            >
+              Ver en el JNE
+            </a>
+          </p>
+        </div>
+      )}
+
+      {ambito.filas.length > 0 && !ambito.proclamacion && (
         <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-gray-200">
           <span className="text-[11px] font-bold uppercase tracking-wider text-red-400">Ganador según ONPE</span>
           <br />
@@ -80,6 +102,9 @@ export function OfficialCount({ conteo: inicial }: { conteo: ConteoOficialView }
         </p>
       )}
 
+      {ambito.filas.length > 0 && ambito.proclamacion && (
+        <p className="mt-4 text-xs font-semibold text-gray-400">Votos por lista, con el nombre de quien la encabezó</p>
+      )}
       {ambito.filas.length > 0 ? (
         <ResultRows filas={ambito.filas} />
       ) : (

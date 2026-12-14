@@ -42,6 +42,26 @@ export const CONTEO_OFICIAL: Record<string, ConteoAmbitoInput> = conteoData.ambi
 
 export const CONTEO_MAX_FILAS = 10;
 
+export interface Proclamacion {
+  /** e.g. "Alcaldesa proclamada por el JNE". */
+  titulo: string;
+  nombre: string;
+  partido: string;
+  nota: string;
+  url: string;
+}
+
+/** Ámbitos where the JNE proclaimed someone other than the name ONPE lists on the winning ticket. */
+const PROCLAMACIONES: Record<string, Proclamacion> = {
+  [AMBITO_PROVINCIAL]: {
+    titulo: "Alcaldesa proclamada por el JNE",
+    nombre: "Jeanette Alonzo Contreras",
+    partido: "Renovación Popular",
+    nota: "Rafael López Aliaga no será alcalde: encabezó la lista más votada, pero la prohibición de reelección inmediata le impide asumir el cargo. El JNE lo proclamó primer regidor.",
+    url: "https://portal.jne.gob.pe/portal/Pagina/Nota/22083",
+  },
+};
+
 export interface ConteoAmbitoView {
   slug: string;
   nombre: string;
@@ -49,6 +69,7 @@ export interface ConteoAmbitoView {
   actas: ConteoActas | null;
   votosValidos: number | null;
   filas: ExitPollRowView[];
+  proclamacion: Proclamacion | null;
 }
 
 export interface ConteoOficialView {
@@ -82,6 +103,7 @@ export function buildConteoAmbitoView(
     actas: input?.actas ?? null,
     votosValidos: input?.votosValidos ?? null,
     filas: input ? resolveRows(input.filas, candidatosPorAmbito(slug), CONTEO_MAX_FILAS) : [],
+    proclamacion: PROCLAMACIONES[slug] ?? null,
   };
 }
 

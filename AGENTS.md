@@ -16,4 +16,4 @@ Work on a `feat/`, `fix/` or `hotfix/` branch. Commits on `main` are blocked by 
 
 ## Careful
 
-`npm run sync:onpe`, `/api/cron` and `/api/scrape` write to the database. `scripts/control.mjs get` refuses the last two.
+`npm run sync:onpe` and `npm run backfill:noticias-municipales` write to the database.

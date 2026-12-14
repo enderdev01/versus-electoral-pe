@@ -10,8 +10,7 @@ import { buildExitPollView, EXIT_POLL_AMBITO, EXIT_POLL_DEFAULT } from "@/lib/ex
 import { buildHomeSearchIndex } from "@/lib/home-search";
 import { distritosConCandidatos } from "@/lib/municipales";
 
-// El cron invalida estas rutas con revalidatePath cuando el scraping trae algo
-// nuevo. Este TTL es solo la red de seguridad por si esa invalidación no corre.
+// La elección terminó y ya no hay tareas programadas: los datos no cambian solos.
 export const revalidate = 86400;
 
 export default function Home() {
@@ -36,7 +35,7 @@ export default function Home() {
     {
       question: "¿Con qué frecuencia se actualiza la información?",
       answer:
-        "El monitoreo se ejecuta dos veces al día y rota por las alcaldías de Lima para mantener cubiertos los 485 candidatos sin saturar las fuentes.",
+        "La recopilación de noticias cerró en diciembre de 2026, al terminar las elecciones. Las noticias reunidas hasta entonces siguen disponibles con el enlace a su fuente original.",
     },
     {
       question: "¿Esta clasificación tiene valor legal?",

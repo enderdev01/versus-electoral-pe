@@ -1,6 +1,6 @@
 # API routes (read-only)
 
-Run with `node scripts/control.mjs get "<path>" [--expect <text>]`. `get` refuses `/api/cron*` and `/api/scrape*` because they scrape and write. Observed 2026-11-13.
+Run with `node scripts/control.mjs get "<path>" [--expect <text>]`. Observed 2026-11-13.
 
 | Route | Input | Expected output |
 | --- | --- | --- |
@@ -21,4 +21,3 @@ Run with `node scripts/control.mjs get "<path>" [--expect <text>]`. `get` refuse
 | `/api/propuestas?candidato=nope` | 200 `{"plan":null}` |
 | `/api/noticias?candidato=nope&page=0` | **500** with a Prisma error text in the body (internal detail leaks). Pre-existing, not fixed here |
 | `/api/noticias?...&limit=9999` | 200; only 1 news item exists for the test slug, so the cap on `limit` is unconfirmed |
-| `/api/cron`, `/api/scrape` | not callable through `get`; they need `CRON_SECRET` / `SCRAPE_API_KEY`, and `/api/scrape` falls back to a hardcoded `dev-key-123` when the variable is unset |

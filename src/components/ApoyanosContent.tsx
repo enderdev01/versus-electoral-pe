@@ -60,9 +60,9 @@ export function ApoyanosContent() {
               </p>
             </li>
             <li className="rounded-xl border border-gray-800/60 bg-gray-900/40 p-4">
-              <p className="text-sm font-bold text-white">Monitoreo de noticias</p>
+              <p className="text-sm font-bold text-white">Archivo de noticias</p>
               <p className="mt-1 text-xs leading-relaxed text-gray-400">
-                Revisamos medios periodísticos dos veces al día y enlazamos siempre la fuente original.
+                Conservamos las noticias recopiladas hasta diciembre de 2026, siempre con enlace a la fuente original.
               </p>
             </li>
             <li className="rounded-xl border border-gray-800/60 bg-gray-900/40 p-4">

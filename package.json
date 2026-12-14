@@ -21,8 +21,6 @@
     "ingest:fotos-municipales": "npx tsx scripts/ingestar-fotos-municipales.ts",
     "backfill:noticias-municipales": "npx tsx scripts/backfill-noticias-municipales.ts",
     "db:studio": "npx prisma studio",
-    "scrape": "curl -X POST http://localhost:3000/api/scrape -H 'Authorization: Bearer dev-key-123'",
-    "cron": "npx tsx scripts/cron-local.ts",
     "gen:avatars": "npx tsx scripts/download-images.ts"
   },
   "dependencies": {

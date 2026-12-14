@@ -31,10 +31,9 @@
 
 - **Comparación cara a cara** de candidaturas de una misma alcaldía.
 - **Exploración de Lima Metropolitana y alcaldías distritales**, con candidaturas y propuestas registradas.
-- **Monitoreo de noticias** desde más de 20 medios peruanos, con enlace a la publicación de origen.
+- **Archivo de noticias** de más de 20 medios peruanos hasta diciembre de 2026, con enlace a la publicación de origen.
 - **Clasificación contextual asistida por IA** para distinguir menciones relevantes de propuestas, opiniones o críticas.
 - **Ingesta de planes de gobierno y fotografías** de candidatos.
-- **Actualización programada**: Vercel Cron y GitHub Actions complementan dos ejecuciones diarias.
 
 ## Flujo de uso
 
@@ -53,7 +52,7 @@
 | Scraping | Cheerio + axios |
 | 3D | Three.js / React Three Fiber |
 
-Las páginas se regeneran cuando el cron incorpora información nueva; el TTL diario funciona como red de seguridad. La aplicación mantiene la capa web, la ingesta y Prisma en el mismo repositorio.
+No hay tareas programadas: la recopilación de noticias cerró en diciembre de 2026. La aplicación mantiene la capa web, la ingesta y Prisma en el mismo repositorio.
 
 ## Instalación y ejecución local
 
@@ -73,17 +72,11 @@ Abrí [http://localhost:3000](http://localhost:3000).
 |----------|-----|
 | `DATABASE_URL` | Conexión Postgres mediante pooler para serverless |
 | `DIRECT_URL` | Conexión directa para migraciones |
-| `CRON_SECRET` | Protege el endpoint `/api/cron` |
-| `SCRAPE_API_KEY` | Protege `/api/scrape` |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | Clasificación con IA (opcional) |
 
 ## Operación y scripts
 
-El cron principal está configurado en `vercel.json` para `/api/cron`; `.github/workflows/cron-midday.yml` agrega una segunda ejecución diaria en el plan Hobby. El endpoint valida `Authorization: Bearer <CRON_SECRET>`.
-
 ```bash
-npm run scrape                    # scraping manual vía /api/scrape
-npm run cron                      # scraping local por script
 npm run db:migrate:deploy         # migraciones en producción
 npm run db:seed                   # datos semilla de candidatos
 npm run ingest:planes-municipales # planes de gobierno
@@ -98,7 +91,7 @@ src/app/        rutas y pantallas del App Router
 src/components/ componentes de comparación y visualización
 src/lib/        acceso a datos, scraping, clasificación y catálogos
 prisma/         esquema, migraciones y datos semilla
-scripts/        ingestas, cron local y generación de manifiestos
+scripts/        ingestas y generación de manifiestos
 public/         iconos, fotos y recursos estáticos
 ```
 
