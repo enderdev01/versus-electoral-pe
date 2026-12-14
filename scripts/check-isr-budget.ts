@@ -4,8 +4,7 @@
  * En agosto de 2026 el proyecto llegó a ~500k escrituras de ISR en un mes sin
  * tráfico humano: el padrón del JNE genera ~570 rutas prerenderizadas y todas
  * declaraban `revalidate = 1800`, así que cada crawler que recorría el sitemap
- * disparaba una escritura. Los datos, en cambio, solo cambian cuando corre el
- * cron.
+ * disparaba una escritura. Los datos, en cambio, casi no cambian.
  *
  * Este check corre en CI para que esa regresión no vuelva a entrar sin que
  * alguien lo decida a propósito. Verifica dos cosas sobre el código fuente, sin
@@ -28,7 +27,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-/** Un día. Las páginas se refrescan con revalidatePath desde el cron, no por TTL. */
+/** Un día. */
 const MIN_TTL_SEGUNDOS = 86_400;
 /** Margen sobre las ~17k esperadas, para que avise antes de que se dispare. */
 const MAX_ESCRITURAS_MES = 50_000;
@@ -78,8 +77,8 @@ for (const archivo of archivosDeRuta(APP)) {
   if (ttl < MIN_TTL_SEGUNDOS && !EXCEPCION.test(anterior)) {
     problemas.push(
       `${nombre}: revalidate=${ttl} está por debajo del mínimo de ${MIN_TTL_SEGUNDOS}. ` +
-        `El TTL es la red de seguridad, no el mecanismo de actualización: refrescá con ` +
-        `revalidarCandidatos() desde el cron. Si es deliberado, agregá "// isr-budget-ok: <razón>".`
+        `Los datos no cambian solos, así que un TTL menor solo suma escrituras. ` +
+        `Si es deliberado, agregá "// isr-budget-ok: <razón>".`
     );
   }
 }

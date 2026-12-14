@@ -32,7 +32,6 @@ Commands:
   get <path> [--expect <text>] [--port <n>]
             GET a page or API route of the running dev server (npm run dev) and report status, content type and size.
             Covers every route in .claude/verification/features/. With --expect, fails unless the body contains the text.
-            Read-only: never call /api/cron or /api/scrape, they write to the database.
             Example: node scripts/control.mjs get /api/propuestas?candidato=keiko-fujimori --expect propuestas
 
 Every command exits 0 on success and 1 on failure. Add --json for machine-readable output.`;
@@ -256,7 +255,6 @@ async function get(lineArgs) {
   const base = portArg ? Object.assign(new URL(APP.url), { port: portArg }).href : APP.url;
   const url = new URL(path, base);
   if (url.origin !== new URL(base).origin) report(false, { error: "bad path" }, `FAIL path must start with a single "/", got "${path}"`);
-  if (/^\/api\/(cron|scrape)/.test(url.pathname)) report(false, { error: "writes" }, `FAIL ${url.pathname} scrapes and writes to the database  ->  do not call it from verification`);
   const res = await fetch(url, { signal: AbortSignal.timeout(60000) }).catch(() => null);
   if (!res) report(false, { error: "no answer" }, `FAIL ${url.href} does not answer  ->  start the dev server first: npm run dev`);
   const text = await res.text();

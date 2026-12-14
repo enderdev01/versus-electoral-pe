@@ -18,6 +18,6 @@ Values below were observed on 2026-11-13 against the local dev server. Counts an
 | Visitors API | `GET /api/visitantes` (GA4 read) | `node scripts/control.mjs get /api/visitantes` | [api.md](api.md) |
 | Screenshot | Headless capture of any route | `node scripts/control.mjs screenshot` | [pages.md](pages.md) |
 | 3D flag scene | `VersusFlag3D` (React Three Fiber) | manual verification: not reachable | [canvas.md](canvas.md) |
-| ONPE sync, cron, scrape, ingest scripts | Write to the database or the committed JSON | not wrapped on purpose (they write) | [writers.md](writers.md) |
+| ONPE sync, ingest scripts | Write to the database or the committed JSON | not wrapped on purpose (they write) | [writers.md](writers.md) |
 
 Gate: `node scripts/control.mjs doctor`, then `node scripts/control.mjs verify` (typecheck, lint, test). Playwright specs in `tests/*.spec.ts` are not part of `verify`.

@@ -46,6 +46,7 @@ export interface Proclamacion {
   /** e.g. "Alcaldesa proclamada por el JNE". */
   titulo: string;
   nombre: string;
+  partido: string;
   nota: string;
   url: string;
 }
@@ -55,7 +56,8 @@ const PROCLAMACIONES: Record<string, Proclamacion> = {
   [AMBITO_PROVINCIAL]: {
     titulo: "Alcaldesa proclamada por el JNE",
     nombre: "Jeanette Alonzo Contreras",
-    nota: "Rafael López Aliaga encabezó la lista más votada, pero el JNE resolvió que no podía asumir la alcaldía por la prohibición de reelección inmediata. Fue proclamado primer regidor.",
+    partido: "Renovación Popular",
+    nota: "Rafael López Aliaga no será alcalde: encabezó la lista más votada, pero la prohibición de reelección inmediata le impide asumir el cargo. El JNE lo proclamó primer regidor.",
     url: "https://portal.jne.gob.pe/portal/Pagina/Nota/22083",
   },
 };

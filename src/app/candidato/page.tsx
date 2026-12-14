@@ -3,8 +3,7 @@ import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { CandidatosList } from "@/components/CandidatosList";
 import { obtenerResumenCandidatos } from "@/lib/candidatos-resumen";
 
-// El cron invalida estas rutas con revalidatePath cuando el scraping trae algo
-// nuevo. Este TTL es solo la red de seguridad por si esa invalidación no corre.
+// La elección terminó y ya no hay tareas programadas: los datos no cambian solos.
 export const revalidate = 86400;
 
 export const metadata: Metadata = {

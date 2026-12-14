@@ -194,7 +194,7 @@ export default function RootLayout({
                   Información recopilada de fuentes periodísticas públicas. Las clasificaciones son automáticas y no constituyen juicio legal.
                 </p>
                 <p className="mt-2 text-[11px] text-gray-400">
-                  Actualización automática dos veces al día (00:00 y 12:00, hora Perú).
+                  Noticias recopiladas hasta diciembre de 2026.
                 </p>
               </div>
 

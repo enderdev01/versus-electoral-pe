@@ -12,8 +12,7 @@ import {
 } from "@/lib/municipales";
 import { SinDatosEleccion } from "@/components/SinDatosEleccion";
 
-// El cron invalida estas rutas con revalidatePath cuando el scraping trae algo
-// nuevo. Este TTL es solo la red de seguridad por si esa invalidación no corre.
+// La elección terminó y ya no hay tareas programadas: los datos no cambian solos.
 export const revalidate = 86400;
 
 const ELECCION = getEleccion("municipal-2026");
