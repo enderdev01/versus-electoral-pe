@@ -197,6 +197,10 @@ test("a summary lets through only what a real source backs, however it arrives",
   assert.equal((await pasar(bueno)).join(""), bueno);
   assert.equal((await pasar(`${bueno.trimEnd()}`)).join(""), bueno);
   assert.equal((await pasar(bueno.replaceAll("[", "- **[").replaceAll("]", "]**"))).join(""), bueno);
+  assert.deepEqual(await pasar("## Horario.\n[1] Salir a las 1000 p.m.\n[1] Contratar serenos."), [
+    "## Horario\n[1] Salir a las 1000 p.m.\n",
+    "[1] Contratar serenos\n",
+  ]);
   // Sin idea, sin cita, con dos citas, de una fuente que no existe o con una cifra que su fuente no dice: no pasa.
   assert.deepEqual(await pasar("# Sin respuesta"), []);
   assert.deepEqual(await pasar("[1] Contratar serenos"), []);

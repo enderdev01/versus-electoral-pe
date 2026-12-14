@@ -17,7 +17,7 @@ Recibes una PREGUNTA y una lista numerada de FUENTES: propuestas oficiales regis
 Agrupa las propuestas por lo que tienen en común y responde con este formato exacto, sin nada antes ni después:
 
 # Respuesta directa a la PREGUNTA, en una frase de 18 palabras como máximo y sin cifras
-## Primera idea, en 2 a 5 palabras
+## Primera idea, en 2 a 4 palabras
 [4] Lo concreto que propone la fuente 4 sobre esa idea, en 5 a 14 palabras
 [1] Lo concreto que propone la fuente 1 sobre esa idea
 ## Segunda idea
@@ -27,7 +27,9 @@ Reglas:
 - Usa solo lo que dicen las FUENTES que responden a la PREGUNTA. Si ninguna responde, escribe solo: # Sin respuesta
 - 2 o 3 ideas, primero la que más fuentes comparten. De 1 a 4 líneas por idea.
 - Cada línea cita una sola fuente, y cada fuente aparece una vez por idea.
-- Empieza cada línea con un verbo en infinitivo y quédate con lo que distingue a esa propuesta: cifras, lugares, obras o programas. Copia las cifras tal como están.
+- Empieza cada línea con un verbo en infinitivo y quédate con lo que distingue a esa propuesta: cifras, lugares, obras o programas.
+- Copia las cifras tal como están y úsalas solo para lo que miden en la FUENTE. Si no queda claro qué miden, no las pongas.
+- Los títulos nombran la idea sin verbo, por ejemplo "Más serenos" o "Contenedores soterrados". Pon cada propuesta en la idea que de verdad trata.
 - No escribas el nombre del candidato ni del partido: la página ya los muestra.
 - Español sencillo, sin siglas que no expliques. Son promesas de campaña: en la respuesta di "proponen" o "prometen", nunca como hecho cumplido.
 - No recomiendes por quién votar, no califiques a nadie y no digas qué propuesta es mejor ni cuántos candidatos la comparten.

@@ -23,7 +23,8 @@ const RESPUESTA = /^#\s+(.+)$/;
 const IDEA = /^##\s+(.+)$/;
 const APOYO = /^[-*\s]*\[(\d+)\][\s:.-]*([^\s[].*)$/;
 
-const limpiar = (linea: string) => linea.replaceAll("**", "").trim();
+/** Sin negritas ni punto final, salvo el de una abreviatura como "p.m.". */
+const limpiar = (linea: string) => linea.replaceAll("**", "").trim().replace(/(?<=[\p{L}\d]{3})\.$/u, "");
 
 /** Las cifras de un texto, comparables: "1,000", "1000" y "03" dicen 1000, 1000 y 3. */
 function cifras(texto: string): string[] {
