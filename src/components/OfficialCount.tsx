@@ -73,11 +73,34 @@ export function OfficialCount({ conteo: inicial }: { conteo: ConteoOficialView }
 
       {ambito.filas.length > 0 && (
         <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-gray-200">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-red-400">Ganador según ONPE</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-red-400">
+            {ambito.proclamacion ? "Lista más votada según ONPE" : "Ganador según ONPE"}
+          </span>
           <br />
           <span className="font-black text-white">{ambito.filas[0].nombre}</span>
           {ambito.filas[0].partido ? ` · ${ambito.filas[0].partido}` : ""} · {pct(ambito.filas[0].porcentaje)}
         </p>
+      )}
+
+      {ambito.filas.length > 0 && ambito.proclamacion && (
+        <div className="mt-2 rounded-xl border border-gray-700 bg-gray-950/50 px-4 py-2 text-sm text-gray-200">
+          <p>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-red-400">{ambito.proclamacion.titulo}</span>
+            <br />
+            <span className="font-black text-white">{ambito.proclamacion.nombre}</span>
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-gray-400">
+            {ambito.proclamacion.nota}{" "}
+            <a
+              href={ambito.proclamacion.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-gray-200"
+            >
+              Ver en el JNE
+            </a>
+          </p>
+        </div>
       )}
 
       {ambito.filas.length > 0 ? (

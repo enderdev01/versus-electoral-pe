@@ -52,3 +52,13 @@ test("matches names only against the ámbito's own roll and reports the standing
   assert.deepEqual(conteoStandingFor("carlos-alberto-tejada-noriega", view), { puesto: 2, porcentaje: 20, actasPct: 55.5 });
   assert.equal(conteoStandingFor("no-existe", view), null);
 });
+
+test("the committed snapshot is the final count and Lima shows the mayor the JNE proclaimed", () => {
+  const view = buildConteoOficialView();
+  assert.ok(view);
+  assert.ok(view.ambitos.every((a) => a.actasPct === 100));
+  const [lima, ...distritos] = view.ambitos;
+  assert.equal(lima.filas[0].votos, 1_554_928);
+  assert.equal(lima.proclamacion?.nombre, "Jeanette Alonzo Contreras");
+  assert.ok(distritos.every((a) => a.proclamacion === null));
+});

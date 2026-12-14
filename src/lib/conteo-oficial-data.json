@@ -1,170 +1,74 @@
 {
-  "actualizado": "11:50 p. m.",
+  "actualizado": "7:10 a. m.",
   "ambitos": {
     "lima-metropolitana": {
-      "actasPct": 99.996,
+      "actasPct": 100,
       "actas": {
-        "contabilizadas": 26350,
+        "contabilizadas": 26351,
         "total": 26351
       },
-      "votosValidos": 5616282,
+      "votosValidos": 5616501,
       "filas": [
-        {
-          "nombre": "SAMIR FRANK QUISPE CABALLERO",
-          "partido": "BATALLA PERÚ",
-          "porcentaje": 0.068,
-          "votos": 3836
-        },
-        {
-          "nombre": "LUIS ALBERTO HUETTE TOLENTINO",
-          "partido": "PARTIDO POLÍTICO PUEBLO CONSCIENTE",
-          "porcentaje": 0.071,
-          "votos": 3977
-        },
-        {
-          "nombre": "SANTIAGO ROSENDO ABARCA LEON",
-          "partido": "VISIÓN PERÚ",
-          "porcentaje": 0.083,
-          "votos": 4663
-        },
-        {
-          "nombre": "RUBEN DANIEL BONILLA ESPINOZA",
-          "partido": "FUERZA CIUDADANA",
-          "porcentaje": 0.084,
-          "votos": 4692
-        },
-        {
-          "nombre": "YEHUDE SIMON MUNARO",
-          "partido": "COALICIÓN TRANSFORMADORA TIERRA VERDE",
-          "porcentaje": 0.133,
-          "votos": 7451
-        },
-        {
-          "nombre": "SANDRO CALLER GUTIERREZ",
-          "partido": "PARTIDO PATRIÓTICO DEL PERÚ",
-          "porcentaje": 0.183,
-          "votos": 10275
-        },
-        {
-          "nombre": "JUAN CARLOS ALVARADO MESTANZA",
-          "partido": "ALIANZA ELECTORAL VENCEREMOS",
-          "porcentaje": 0.186,
-          "votos": 10419
-        },
-        {
-          "nombre": "PARTIDO POLÍTICO NACIONAL PERÚ LIBRE",
-          "partido": "PARTIDO POLÍTICO NACIONAL PERÚ LIBRE",
-          "porcentaje": 0.271,
-          "votos": 15242
-        },
-        {
-          "nombre": "VICTORIA BETZABE LA CRUZ GARCES",
-          "partido": "PARTIDO MORADO",
-          "porcentaje": 0.304,
-          "votos": 17059
-        },
-        {
-          "nombre": "FLOR DE MARIA HURTADO VALDEZ",
-          "partido": "PARTIDO DEMÓCRATA VERDE",
-          "porcentaje": 0.377,
-          "votos": 21187
-        },
-        {
-          "nombre": "EDGARDO RENAN DE POMAR VIZCARRA",
-          "partido": "PARTIDO POPULAR CRISTIANO - PPC",
-          "porcentaje": 0.469,
-          "votos": 26347
-        },
-        {
-          "nombre": "MONICA YADIRA YAYA LUYO",
-          "partido": "PARTIDO APRISTA PERUANO",
-          "porcentaje": 0.501,
-          "votos": 28145
-        },
-        {
-          "nombre": "CARLOS FRANCISCO GALLARDO NEYRA",
-          "partido": "PARTIDO DEL BUEN GOBIERNO",
-          "porcentaje": 0.662,
-          "votos": 37170
-        },
-        {
-          "nombre": "ELIZABETH MARIA DEL ROSARIO LEON CHINCHAY",
-          "partido": "PARTIDO FRENTE DE LA ESPERANZA 2021",
-          "porcentaje": 0.743,
-          "votos": 41707
-        },
-        {
-          "nombre": "LUIS MIGUEL LLANOS CARRILLO",
-          "partido": "PROGRESEMOS",
-          "porcentaje": 0.9,
-          "votos": 50526
-        },
-        {
-          "nombre": "SEGUNDO VALDEZ ZAVALA",
-          "partido": "FRENTE POPULAR AGRÍCOLA FÍA DEL PERÚ",
-          "porcentaje": 0.927,
-          "votos": 52087
-        },
-        {
-          "nombre": "RICARDO PABLO BELMONT CASSINELLI",
-          "partido": "PARTIDO CÍVICO OBRAS",
-          "porcentaje": 1.598,
-          "votos": 89737
-        },
-        {
-          "nombre": "OSWALDO HERNAN VARGAS CUELLAR",
-          "partido": "JUNTOS POR EL PERÚ",
-          "porcentaje": 1.879,
-          "votos": 105556
-        },
-        {
-          "nombre": "CARLOS ALBERTO TEJADA NORIEGA",
-          "partido": "ACCIÓN POPULAR",
-          "porcentaje": 2.413,
-          "votos": 135499
-        },
-        {
-          "nombre": "SAMUEL MARCOS DAZA TAYPE",
-          "partido": "FUERZA POPULAR",
-          "porcentaje": 2.629,
-          "votos": 147652
-        },
-        {
-          "nombre": "SUSEL ANA MARIA PAREDES PIQUE",
-          "partido": "AHORA NACIÓN - AN",
-          "porcentaje": 3.567,
-          "votos": 200340
-        },
-        {
-          "nombre": "ELIO FERNANDO RIERA GARRO",
-          "partido": "ALIANZA PARA EL PROGRESO",
-          "porcentaje": 4.347,
-          "votos": 244130
-        },
-        {
-          "nombre": "DANIEL BELIZARIO URRESTI ELERA",
-          "partido": "PODEMOS PERÚ",
-          "porcentaje": 8.023,
-          "votos": 450575
-        },
-        {
-          "nombre": "CARLOS RICARDO BRUCE MONTES DE OCA",
-          "partido": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
-          "porcentaje": 15.088,
-          "votos": 847365
-        },
-        {
-          "nombre": "FRANCIS JAMES ALLISON OYAGUE",
-          "partido": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
-          "porcentaje": 26.811,
-          "votos": 1505767
-        },
         {
           "nombre": "Rafael López Aliaga",
           "foto": "rafael-lopez-aliaga",
           "partido": "RENOVACIÓN POPULAR PERÚ",
           "porcentaje": 27.685,
-          "votos": 1554878
+          "votos": 1554928
+        },
+        {
+          "nombre": "FRANCIS JAMES ALLISON OYAGUE",
+          "partido": "AVANZA PAÍS - PARTIDO DE INTEGRACIÓN SOCIAL",
+          "porcentaje": 26.811,
+          "votos": 1505835
+        },
+        {
+          "nombre": "CARLOS RICARDO BRUCE MONTES DE OCA",
+          "partido": "PARTIDO DEMOCRÁTICO SOMOS PERÚ",
+          "porcentaje": 15.088,
+          "votos": 847409
+        },
+        {
+          "nombre": "DANIEL BELIZARIO URRESTI ELERA",
+          "partido": "PODEMOS PERÚ",
+          "porcentaje": 8.023,
+          "votos": 450590
+        },
+        {
+          "nombre": "ELIO FERNANDO RIERA GARRO",
+          "partido": "ALIANZA PARA EL PROGRESO",
+          "porcentaje": 4.347,
+          "votos": 244136
+        },
+        {
+          "nombre": "SUSEL ANA MARIA PAREDES PIQUE",
+          "partido": "AHORA NACIÓN - AN",
+          "porcentaje": 3.567,
+          "votos": 200345
+        },
+        {
+          "nombre": "SAMUEL MARCOS DAZA TAYPE",
+          "partido": "FUERZA POPULAR",
+          "porcentaje": 2.629,
+          "votos": 147661
+        },
+        {
+          "nombre": "CARLOS ALBERTO TEJADA NORIEGA",
+          "partido": "ACCIÓN POPULAR",
+          "porcentaje": 2.413,
+          "votos": 135502
+        },
+        {
+          "nombre": "OSWALDO HERNAN VARGAS CUELLAR",
+          "partido": "JUNTOS POR EL PERÚ",
+          "porcentaje": 1.879,
+          "votos": 105558
+        },
+        {
+          "nombre": "RICARDO PABLO BELMONT CASSINELLI",
+          "partido": "PARTIDO CÍVICO OBRAS",
+          "porcentaje": 1.598,
+          "votos": 89741
         }
       ]
     },
