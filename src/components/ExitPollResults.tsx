@@ -1,8 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { CandidatoAvatar } from "@/components/CandidatoAvatar";
-import { SmartlinkLink } from "@/components/SmartlinkLink";
 import { colorPartido } from "@/lib/partido-colores";
 import type { ExitPollRowView, ExitPollSourceId, ExitPollSourceView } from "@/lib/exit-poll";
 
@@ -83,9 +83,9 @@ export function ResultRows({ filas }: { filas: ExitPollRowView[] }) {
         return (
           <li key={fila.nombre} className="border-t border-linea first:border-t-0">
             {fila.slug ? (
-              <SmartlinkLink href={`/alcaldes/${fila.slug}`} prefetch={false} className={`group ${rowClass}`}>
+              <Link href={`/alcaldes/${fila.slug}`} prefetch={false} className={`group ${rowClass}`}>
                 {content}
-              </SmartlinkLink>
+              </Link>
             ) : (
               <div className={rowClass}>{content}</div>
             )}

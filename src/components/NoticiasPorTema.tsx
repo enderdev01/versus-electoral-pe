@@ -4,6 +4,7 @@ import { useState } from "react";
 import { diaEnLima, fechaConDia } from "@/lib/fecha";
 import { TEMAS, type Tema, type Titular } from "@/lib/titulares";
 import { ListaTitulares } from "./ListaTitulares";
+import { openSmartlinkOnce } from "./SmartlinkLink";
 
 const POR_PAGINA = 15;
 
@@ -45,7 +46,14 @@ export function NoticiasPorTema({ titulares }: { titulares: Titular[] }) {
         </section>
       ))}
       {filtrados.length > visibles && (
-        <button type="button" className="boton-2 mt-4 max-sm:w-full" onClick={() => setVisibles((v) => v + POR_PAGINA)}>
+        <button
+          type="button"
+          className="boton-2 mt-4 max-sm:w-full"
+          onClick={() => {
+            openSmartlinkOnce();
+            setVisibles((v) => v + POR_PAGINA);
+          }}
+        >
           Ver más noticias ({filtrados.length - visibles})
         </button>
       )}

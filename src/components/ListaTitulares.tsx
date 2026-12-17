@@ -1,5 +1,6 @@
 import { fechaCorta, horaEnLima } from "@/lib/fecha";
 import { TEMAS, type Titular } from "@/lib/titulares";
+import { NoticiaLink } from "./SmartlinkLink";
 
 /** Cada noticia dice quién la publica, de qué trata, qué pasó y a dónde lleva. Con `porDia`, la fecha va en el título del grupo. */
 export function ListaTitulares({ titulares, porDia = false }: { titulares: Titular[]; porDia?: boolean }) {
@@ -7,7 +8,7 @@ export function ListaTitulares({ titulares, porDia = false }: { titulares: Titul
     <ul>
       {titulares.map((t) => (
         <li key={t.url} className="border-t border-linea first:border-t-0">
-          <a href={t.url} target="_blank" rel="noopener noreferrer" className="group block py-6">
+          <NoticiaLink href={t.url} className="group block py-6">
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               <time dateTime={new Date(t.publicado).toISOString()} className="font-semibold tabular-nums text-tinta-2">
                 {porDia ? horaEnLima(t.publicado) : fechaCorta(t.publicado)}
@@ -23,7 +24,7 @@ export function ListaTitulares({ titulares, porDia = false }: { titulares: Titul
                 <path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4" />
               </svg>
             </span>
-          </a>
+          </NoticiaLink>
         </li>
       ))}
     </ul>

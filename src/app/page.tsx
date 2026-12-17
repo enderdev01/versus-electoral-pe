@@ -4,6 +4,7 @@ import { DemoCiegas } from "@/components/DemoCiegas";
 import { Hitos } from "@/components/Hitos";
 import { ListaTitulares } from "@/components/ListaTitulares";
 import { PortadaDistrito, type CedulaPortada } from "@/components/PortadaDistrito";
+import { SmartlinkLink } from "@/components/SmartlinkLink";
 import { rondasDeMuestra } from "@/lib/a-ciegas";
 import { autoridades } from "@/lib/autoridades";
 import { proximosHitos } from "@/lib/calendario";
@@ -133,7 +134,7 @@ export default async function Home() {
             {titulares.length > 0 ? (
               <>
                 <ListaTitulares titulares={titulares.slice(0, 4)} />
-                <Link prefetch={false} href="/noticias" className="enlace mt-4 inline-flex min-h-11 items-center">Ver todas las noticias</Link>
+                <SmartlinkLink prefetch={false} href="/noticias" className="enlace mt-4 inline-flex min-h-11 items-center">Ver todas las noticias</SmartlinkLink>
               </>
             ) : (
               <p className="mt-4 text-tinta-2">Los medios no respondieron en la última actualización. Vuelve a intentarlo en una hora.</p>

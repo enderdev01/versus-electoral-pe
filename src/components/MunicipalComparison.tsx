@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useReducer, useRef } from "react";
 import { fechaArchivo } from "@/lib/fecha";
 import { PlanGobierno } from "./PlanGobierno";
+import { NoticiaLink } from "./SmartlinkLink";
 import type { PlanGobiernoView } from "@/lib/planes-gobierno";
 
 export interface MunicipalCandidate {
@@ -419,7 +420,7 @@ function CandidateNews({ candidate, source }: { candidate: MunicipalCandidate; s
         <ol className="mt-3 divide-y divide-linea border-t border-linea">
           {source.data.slice(0, 3).map((news) => (
             <li key={news.id} className="py-3">
-              <a href={news.url} target="_blank" rel="noopener noreferrer" className="enlace break-words">{news.titulo}</a>
+              <NoticiaLink href={news.url} className="enlace break-words">{news.titulo}</NoticiaLink>
               <p className="mt-1 text-sm text-tinta-2">{[news.fuente, fechaArchivo(news.fechaNoticia)].filter(Boolean).join(", ")}</p>
             </li>
           ))}
