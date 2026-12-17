@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import Link from "next/link";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
+import { CargaDeRuta } from "@/components/CargaDeRuta";
 import { Casilla } from "@/components/Casilla";
 import { NavegacionCabecera, NavegacionMovil } from "@/components/Navegacion";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
@@ -164,6 +165,7 @@ export default function RootLayout({
           </div>
         </header>
         <main id="main-content" tabIndex={-1}>{children}</main>
+        <CargaDeRuta />
         <footer className="mt-20 bg-tinta text-white max-md:pb-[calc(4rem+env(safe-area-inset-bottom))]">
           <div className="contenedor grid gap-10 py-12 md:grid-cols-[1.4fr_2fr]">
             <div>

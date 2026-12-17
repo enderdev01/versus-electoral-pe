@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useViaje } from "@/lib/viaje";
 
 interface Seccion {
   href: string;
@@ -56,18 +57,14 @@ function esActiva(pathname: string, bajo: string[]): boolean {
 }
 
 /** La sección tocada se enciende en el acto, sin esperar a que su página llegue. */
-function useSeccionActual() {
+function useRutaActual(): string {
   const pathname = usePathname() ?? "/";
-  const [viaje, setViaje] = useState<{ desde: string; hacia: string } | null>(null);
-  return {
-    actual: viaje?.desde === pathname ? viaje.hacia : pathname,
-    irA: (hacia: string) => setViaje({ desde: pathname, hacia }),
-  };
+  return useViaje()?.hacia.pathname ?? pathname;
 }
 
 /** Enlaces de la cabecera, desde md. */
 export function NavegacionCabecera() {
-  const { actual, irA } = useSeccionActual();
+  const actual = useRutaActual();
   return (
     <nav aria-label="Secciones" className="hidden md:block">
       <ul className="flex items-center gap-1">
@@ -76,7 +73,6 @@ export function NavegacionCabecera() {
             <Link
               prefetch={false}
               href={s.href}
-              onNavigate={() => irA(s.href)}
               aria-current={esActiva(actual, s.bajo) ? "page" : undefined}
               className="flex min-h-11 items-center rounded-lg px-3 font-semibold text-tinta-2 transition-colors duration-200 hover:bg-papel hover:text-tinta aria-[current]:bg-cedula aria-[current]:text-tinta"
             >
@@ -115,7 +111,7 @@ function useUltimoPuntero() {
 /** Barra inferior del teléfono: las cinco secciones al alcance del pulgar. */
 export function NavegacionMovil() {
   useUltimoPuntero();
-  const { actual, irA } = useSeccionActual();
+  const actual = useRutaActual();
   return (
     <nav
       aria-label="Secciones"
@@ -127,7 +123,6 @@ export function NavegacionMovil() {
             <Link
               prefetch={false}
               href={s.href}
-              onNavigate={() => irA(s.href)}
               aria-current={esActiva(actual, s.bajo) ? "page" : undefined}
               className="flex h-16 select-none flex-col items-center justify-center gap-1 text-xs font-semibold text-tinta-2 transition-colors duration-200 active:bg-cedula active:duration-0 aria-[current]:text-rojo max-[350px]:text-[0.6875rem]"
             >

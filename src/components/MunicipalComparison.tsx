@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useReducer, useRef } from "react";
 import { fechaArchivo } from "@/lib/fecha";
+import { EsqueletoNoticias, EsqueletoPlan, EsqueletoSelectores } from "./Esqueletos";
 import { PlanGobierno } from "./PlanGobierno";
 import { NoticiaLink } from "./SmartlinkLink";
 import type { PlanGobiernoView } from "@/lib/planes-gobierno";
@@ -289,9 +290,10 @@ export function MunicipalComparison({
         </p>
 
         {view.eligibility.status === "loading" ? (
-          <p role="status" className="hoja mt-6 p-4 text-tinta-2">
-            Cargando candidaturas disponibles…
-          </p>
+          <div role="status">
+            <span className="sr-only">Cargando candidaturas disponibles…</span>
+            <EsqueletoSelectores className="mt-6" />
+          </div>
         ) : null}
 
         {view.eligibility.status === "empty" ? (
@@ -394,7 +396,12 @@ function CandidatePlan({
       <h3 className="text-lg font-bold">{candidate.nombre}</h3>
       <p className="text-sm text-tinta-2">{candidate.partido}</p>
       <div className="mt-4 border-t border-linea pt-4">
-        {source.status === "loading" ? <p role="status" className="text-tinta-2">Cargando plan oficial…</p> : null}
+        {source.status === "loading" ? (
+          <div role="status">
+            <span className="sr-only">Cargando plan oficial…</span>
+            <EsqueletoPlan />
+          </div>
+        ) : null}
         {source.status === "ready" ? <PlanGobierno plan={source.data} initialDimension={priority} /> : null}
         {source.status === "unavailable" ? (
           <p className="text-tinta-2">
@@ -413,7 +420,12 @@ function CandidateNews({ candidate, source }: { candidate: MunicipalCandidate; s
   return (
     <article className="hoja p-4">
       <h3 className="text-lg font-bold">{candidate.nombre}</h3>
-      {source.status === "loading" ? <p role="status" className="mt-3 text-tinta-2">Cargando contexto…</p> : null}
+      {source.status === "loading" ? (
+        <div role="status">
+          <span className="sr-only">Cargando contexto…</span>
+          <EsqueletoNoticias />
+        </div>
+      ) : null}
       {source.status === "unavailable" ? <p className="mt-3 text-tinta-2">El contexto de noticias no está disponible por ahora.</p> : null}
       {source.status === "ready" && source.data.length === 0 ? <p className="mt-3 text-tinta-2">No hay publicaciones disponibles para este contexto.</p> : null}
       {source.status === "ready" && source.data.length > 0 ? (
