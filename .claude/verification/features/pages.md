@@ -24,11 +24,10 @@ Run with `node scripts/control.mjs get <path>` (status, size) or `screenshot <pa
 
 | Input | Observed |
 | --- | --- |
-| `get /distrito/zzz`, `/guias/zzz`, `/alcaldes/zzz`, `/alcaldes/distrito/zzz` | HTTP 404 |
+| `get /distrito/zzz`, `/guias/zzz`, `/candidato/zzz`, `/alcaldes/zzz`, `/alcaldes/distrito/zzz` | HTTP 404. A `loading.tsx` above any of them turns it into 200 |
 | `get /distrito/chorrillos` | HTTP 200; the winning list has no plan in our JNE cut and the page says so |
 | `get /distrito/el-agustino --expect "vacante"` | HTTP 200; no mayor proclaimed |
 | `/?distrito=comas` | Old shared link: the home opens with Comas selected |
-| `get /candidato/zzz` | HTTP 200, not 404: unknown presidential slug still renders a page. Look at the page before trusting the status |
 | `get "/alcaldes/versus?candidato=zzz"` | HTTP 200 |
 | `get /no-existe` | HTTP 404 |
 | `get //evil.com` | `FAIL path must start with a single "/"`, exit 1, no request sent |
@@ -37,6 +36,7 @@ Run with `node scripts/control.mjs get <path>` (status, size) or `screenshot <pa
 
 - Promise boxes come from `src/lib/seguimiento-data.json`, empty until there is evidence. A box is ticked only for `cumplida`.
 - Headlines are fetched from public RSS feeds when the home and `/noticias` regenerate (one hour). A feed that fails contributes nothing and the page still renders.
+- Every public page has a loading skeleton in `src/components/Esqueletos.tsx`, keyed by route (`tests/esqueletos.test.ts` fails if a page has none). `CargaDeRuta` shows it 120 ms after a click, until the page arrives. To see one: production build, delay the `_rsc` responses in the browser, click a link. After a rebuild use a fresh port: Chrome keeps `_rsc` answers of the previous build and Next falls back to a full load.
 - The chosen district lives in `localStorage` (`mi-distrito`), never on the server.
 - The only ad is the Adsterra Smartlink (`src/components/SmartlinkLink.tsx`): one new tab per browser session (cookie `smartlink-opened`), on the first click on a news link or button (article links, "Ver todas las noticias", "Ver más noticias"). On that click an article opens in the current tab, because browsers allow one new tab per click. It also fires in local builds: block `profitableratecpmnetwork.com` when testing.
 - `/local-admin/news-audit` answers 200 on loopback only; it is an operator tool, not a public feature. Do not exercise its POST/PATCH.

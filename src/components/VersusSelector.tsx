@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { EsqueletoComparacion, EsqueletoSelectores } from "./Esqueletos";
 import { GravedadBadge } from "./GravedadBadge";
 import { CandidatoAvatar } from "./CandidatoAvatar";
 import { NoticiaLink } from "./SmartlinkLink";
@@ -199,7 +200,12 @@ export function VersusSelector() {
         clasificador automático: describe la noticia, no a la persona.
       </p>
 
-      {estadoLista === "cargando" && <p className="mt-8 text-tinta-2">Cargando candidatos...</p>}
+      {estadoLista === "cargando" && (
+        <div role="status">
+          <span className="sr-only">Cargando candidatos…</span>
+          <EsqueletoSelectores className="mt-8" />
+        </div>
+      )}
 
       {estadoLista === "error" && (
         <div className="hoja mt-8 p-5" role="alert">
@@ -225,9 +231,10 @@ export function VersusSelector() {
       )}
 
       {estado === "cargando" && (
-        <p className="mt-8 text-tinta-2" role="status">
-          Cargando la comparación...
-        </p>
+        <div role="status">
+          <span className="sr-only">Cargando la comparación…</span>
+          <EsqueletoComparacion />
+        </div>
       )}
 
       {estado === "error" && (
