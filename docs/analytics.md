@@ -8,7 +8,17 @@ Vercel's `VERCEL_ENV` are `production`.
 | Event | Trigger | Deduplication |
 | --- | --- | --- |
 | `comparison_started` | A valid pair is accepted and its comparison request begins. | Once per request attempt. |
-| `comparison_completed` | Comparison data is ready and the first result-gauge completion unlocks the detailed result. | Once per request attempt. |
+| `comparison_completed` | The comparison data is ready and shown. | Once per request attempt. |
+
+## Between-elections events
+
+| Event | Trigger | Parameters |
+| --- | --- | --- |
+| `question_asked` | A question is sent on `/preguntar` (Enter, Preguntar, an example or a shared link) and its proposals are shown. Typing alone sends nothing. | `query_length`, `result_count` |
+| `blind_versus_completed` | The fifth round of `/a-ciegas` is answered. | none |
+| `share_clicked` | A share button is pressed. | none |
+
+The question text, the district and the proposals picked are never sent.
 
 Comparison completion is reported as sessions containing
 `comparison_completed` divided by sessions containing `comparison_started`,

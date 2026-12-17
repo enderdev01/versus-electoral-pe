@@ -118,39 +118,28 @@ export function HomeSearch({ index }: HomeSearchProps) {
       : "Sin resultados";
 
   return (
-    <div className="relative mx-auto w-full max-w-3xl text-left">
-      <label htmlFor={inputId} className="mb-2 block text-sm font-bold text-white">
-        Busca un candidato, partido o distrito
+    <div className="relative">
+      <label htmlFor={inputId} className="mb-2 block font-bold">
+        Busca un candidato a alcalde, un partido o un distrito
       </label>
-      <div className="relative">
-        <svg
-          className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <input
-          ref={inputRef}
-          id={inputId}
-          type="text"
-          role="combobox"
-          autoComplete="off"
-          value={query}
-          onChange={(event) => handleChange(event.target.value)}
-          onKeyDown={handleKeyDown}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
-          placeholder="Ej. apellido, partido o distrito"
-          aria-expanded={showListbox}
-          aria-controls={listboxId}
-          aria-activedescendant={activeOptionId}
-          aria-autocomplete="list"
-          className="min-h-14 w-full rounded-2xl border border-gray-700 bg-gray-900/80 pl-12 pr-4 py-3.5 text-base text-white placeholder-gray-500 focus:border-red-500/70 focus:outline-none"
-        />
-      </div>
+      <input
+        ref={inputRef}
+        id={inputId}
+        type="text"
+        role="combobox"
+        autoComplete="off"
+        value={query}
+        onChange={(event) => handleChange(event.target.value)}
+        onKeyDown={handleKeyDown}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        placeholder="Ejemplo: Comas"
+        aria-expanded={showListbox}
+        aria-controls={listboxId}
+        aria-activedescendant={activeOptionId}
+        aria-autocomplete="list"
+        className="campo"
+      />
 
       <p className="sr-only" role="status" aria-live="polite">
         {resultCountLabel}
@@ -164,7 +153,7 @@ export function HomeSearch({ index }: HomeSearchProps) {
           // onMouseDown (not onClick) so the list item is still mounted when
           // the input's onBlur would otherwise have already closed it.
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute z-20 mt-2 max-h-[min(26rem,60vh)] w-full overflow-y-auto overscroll-contain rounded-2xl border border-gray-700 bg-gray-900 shadow-2xl shadow-black/40"
+          className="absolute z-20 mt-2 max-h-[min(26rem,60vh)] w-full overflow-y-auto overscroll-contain rounded-lg border-[1.5px] border-tinta bg-hoja shadow-[0_12px_32px_-8px_rgb(23_22_58/0.28)]"
         >
           {hasResults ? (
             results.map((result, i) => {
@@ -183,16 +172,14 @@ export function HomeSearch({ index }: HomeSearchProps) {
                       navigateTo(result.entry, i);
                     }}
                     onMouseEnter={() => setActiveIndex(i)}
-                    className={`flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors duration-150 ${
-                      isActive ? "bg-red-600/20 text-white" : "text-gray-200"
-                    }`}
+                    className={`flex items-center justify-between gap-3 px-4 py-3 ${isActive ? "bg-cedula" : ""}`}
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{result.entry.label}</span>
-                      <span className="block truncate text-xs text-gray-500">{result.entry.sublabel}</span>
+                      <span className="block truncate text-sm text-tinta-2">{result.entry.sublabel}</span>
                     </span>
-                    <span className="shrink-0 rounded-full bg-gray-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                      {result.entry.type === "candidate" ? "Candidato" : "Distrito"}
+                    <span className="shrink-0 text-sm text-tinta-2">
+                      {result.entry.type === "candidate" ? "Candidatura" : "Distrito"}
                     </span>
                   </a>
                 </li>
@@ -200,14 +187,14 @@ export function HomeSearch({ index }: HomeSearchProps) {
             }).concat(
               hiddenCount > 0
                 ? [
-                    <li key="more" role="presentation" className="border-t border-gray-800 px-4 py-3 text-xs text-gray-500">
+                    <li key="more" role="presentation" className="border-t border-linea px-4 py-3 text-sm text-tinta-2">
                       Y {hiddenCount} más. Escribe un distrito o apellido para afinar la búsqueda.
                     </li>,
                   ]
                 : [],
             )
           ) : (
-            <li className="px-4 py-4 text-sm text-gray-500">
+            <li className="px-4 py-4 text-tinta-2">
               No encontramos candidatos, partidos ni distritos con ese nombre.
             </li>
           )}

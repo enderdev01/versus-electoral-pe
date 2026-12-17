@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useReducer, useRef } from "react";
+import { fechaArchivo } from "@/lib/fecha";
 import { PlanGobierno } from "./PlanGobierno";
 import type { PlanGobiernoView } from "@/lib/planes-gobierno";
 
@@ -277,26 +278,23 @@ export function MunicipalComparison({
   }, [leftSlug, rightSlug]);
 
   return (
-    <section aria-labelledby="municipal-comparison-title" className="px-4 py-8">
-      <div className="mx-auto max-w-4xl rounded-2xl border border-gray-700/80 bg-gray-900/70 p-5 sm:p-7">
-        <p className="text-[11px] font-black uppercase tracking-[0.22em] text-red-400">
-          Comparación municipal 2026
-        </p>
-        <h1 ref={headingRef} id="municipal-comparison-title" tabIndex={-1} className="mt-2 text-2xl font-black text-white sm:text-3xl">
+    <section aria-labelledby="municipal-comparison-title" className="contenedor py-10 sm:py-14">
+      <div className="max-w-4xl">
+        <h1 ref={headingRef} id="municipal-comparison-title" tabIndex={-1} className="titular text-4xl sm:text-5xl">
           Candidaturas para {municipalityName}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-gray-300">
+        <p className="mt-4 text-lg text-tinta-2">
           Elige dos candidaturas de la misma municipalidad para revisar su información oficial.
         </p>
 
         {view.eligibility.status === "loading" ? (
-          <p role="status" className="mt-6 rounded-xl border border-gray-700 bg-gray-950/40 p-4 text-sm text-gray-300">
+          <p role="status" className="hoja mt-6 p-4 text-tinta-2">
             Cargando candidaturas disponibles…
           </p>
         ) : null}
 
         {view.eligibility.status === "empty" ? (
-          <p role="status" className="mt-6 rounded-xl border border-gray-700 bg-gray-950/40 p-4 text-sm text-gray-300">
+          <p role="status" className="hoja mt-6 p-4 text-tinta-2">
             Aún no hay candidaturas elegibles registradas para esta municipalidad.
           </p>
         ) : null}
@@ -330,7 +328,7 @@ export function MunicipalComparison({
                 {view.results ? (
                   <ComparisonPanels left={selectedLeft} right={selectedRight} priority={priority} results={view.results} />
                 ) : (
-                  <p className="rounded-xl border border-gray-700 bg-gray-950/40 p-4 text-sm text-gray-300">
+                  <p className="hoja p-4 text-tinta-2">
                     Has elegido {selectedLeft.nombre} y {selectedRight.nombre}. La comparación de propuestas se cargará a continuación.
                   </p>
                 )}
@@ -355,11 +353,11 @@ export function ComparisonPanels({
   results: ComparisonResults;
 }) {
   return (
-    <div className="mt-6 space-y-8">
+    <div className="mt-6 space-y-10">
       <section aria-labelledby="municipal-plans-title">
-        <div className="mb-3">
-          <h2 id="municipal-plans-title" className="text-lg font-black text-white">Propuestas oficiales</h2>
-          <p className="mt-1 text-sm text-gray-400">Texto publicado en los registros del JNE, sin calificaciones ni recomendaciones.</p>
+        <div className="mb-4">
+          <h2 id="municipal-plans-title" className="titular text-2xl sm:text-3xl">Propuestas oficiales</h2>
+          <p className="mt-2 text-tinta-2">Texto publicado en los registros del JNE, sin calificaciones ni recomendaciones.</p>
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <CandidatePlan candidate={left} source={results.plans.left} priority={priority} />
@@ -367,10 +365,10 @@ export function ComparisonPanels({
         </div>
       </section>
 
-      <section aria-labelledby="municipal-news-title" className="border-t border-gray-700/70 pt-6">
-        <div className="mb-3">
-          <h2 id="municipal-news-title" className="text-base font-black text-white">Noticias relacionadas</h2>
-          <p className="mt-1 text-xs text-gray-500">Contexto secundario, limitado a tres publicaciones por candidatura y ordenado por fecha.</p>
+      <section aria-labelledby="municipal-news-title">
+        <div className="mb-4">
+          <h2 id="municipal-news-title" className="titular text-2xl sm:text-3xl">Noticias relacionadas</h2>
+          <p className="mt-2 text-tinta-2">Contexto secundario, limitado a tres publicaciones por candidatura y ordenado por fecha.</p>
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <CandidateNews candidate={left} source={results.news.left} />
@@ -391,17 +389,17 @@ function CandidatePlan({
   priority?: MunicipalPriority;
 }) {
   return (
-    <article className="rounded-xl border border-gray-700 bg-gray-950/40 p-4">
-      <h3 className="font-bold text-white">{candidate.nombre}</h3>
-      <p className="text-xs text-gray-400">{candidate.partido}</p>
-      <div className="mt-4">
-        {source.status === "loading" ? <p role="status" className="text-sm text-gray-400">Cargando plan oficial…</p> : null}
-        {source.status === "ready" ? <PlanGobierno plan={source.data} compact initialDimension={priority} /> : null}
+    <article className="hoja p-4">
+      <h3 className="text-lg font-bold">{candidate.nombre}</h3>
+      <p className="text-sm text-tinta-2">{candidate.partido}</p>
+      <div className="mt-4 border-t border-linea pt-4">
+        {source.status === "loading" ? <p role="status" className="text-tinta-2">Cargando plan oficial…</p> : null}
+        {source.status === "ready" ? <PlanGobierno plan={source.data} initialDimension={priority} /> : null}
         {source.status === "unavailable" ? (
-          <p className="rounded-lg border border-dashed border-gray-700 p-3 text-sm text-gray-400">
+          <p className="text-tinta-2">
             El plan oficial no está disponible en el resumen consultado. {" "}
-            <a className="font-bold text-red-400 hover:text-red-300" href="https://plataformahistorico.jne.gob.pe/" target="_blank" rel="noopener noreferrer">
-              Consultar la fuente oficial del JNE ↗
+            <a className="enlace" href="https://plataformahistorico.jne.gob.pe/" target="_blank" rel="noopener noreferrer">
+              Consultar la fuente oficial del JNE
             </a>
           </p>
         ) : null}
@@ -412,17 +410,17 @@ function CandidatePlan({
 
 function CandidateNews({ candidate, source }: { candidate: MunicipalCandidate; source: SourceState<MunicipalNews[]> }) {
   return (
-    <article className="rounded-xl border border-gray-800 bg-gray-950/30 p-4">
-      <h3 className="font-bold text-white">{candidate.nombre}</h3>
-      {source.status === "loading" ? <p role="status" className="mt-3 text-sm text-gray-500">Cargando contexto…</p> : null}
-      {source.status === "unavailable" ? <p className="mt-3 text-sm text-gray-500">El contexto de noticias no está disponible por ahora.</p> : null}
-      {source.status === "ready" && source.data.length === 0 ? <p className="mt-3 text-sm text-gray-500">No hay publicaciones disponibles para este contexto.</p> : null}
+    <article className="hoja p-4">
+      <h3 className="text-lg font-bold">{candidate.nombre}</h3>
+      {source.status === "loading" ? <p role="status" className="mt-3 text-tinta-2">Cargando contexto…</p> : null}
+      {source.status === "unavailable" ? <p className="mt-3 text-tinta-2">El contexto de noticias no está disponible por ahora.</p> : null}
+      {source.status === "ready" && source.data.length === 0 ? <p className="mt-3 text-tinta-2">No hay publicaciones disponibles para este contexto.</p> : null}
       {source.status === "ready" && source.data.length > 0 ? (
-        <ol className="mt-3 space-y-2">
+        <ol className="mt-3 divide-y divide-linea border-t border-linea">
           {source.data.slice(0, 3).map((news) => (
-            <li key={news.id} className="rounded-lg border border-gray-800/80 p-3 text-sm">
-              <a href={news.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-gray-200 hover:text-white">{news.titulo}</a>
-              <p className="mt-1 text-xs text-gray-500">{news.fuente}{news.fechaNoticia ? ` · ${news.fechaNoticia}` : ""}</p>
+            <li key={news.id} className="py-3">
+              <a href={news.url} target="_blank" rel="noopener noreferrer" className="enlace break-words">{news.titulo}</a>
+              <p className="mt-1 text-sm text-tinta-2">{[news.fuente, fechaArchivo(news.fechaNoticia)].filter(Boolean).join(", ")}</p>
             </li>
           ))}
         </ol>
@@ -448,12 +446,12 @@ export function CandidateSelect({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-bold text-white">{label}</label>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="w-full rounded-xl border border-gray-700 bg-gray-950 px-4 py-3 text-sm text-white">
+      <label htmlFor={id} className="mb-2 block font-bold">{label}</label>
+      <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="campo">
         <option value="">Selecciona una candidatura</option>
         {candidates.map((candidate) => (
           <option key={candidate.slug} value={candidate.slug} disabled={candidate.slug === excluded}>
-            {candidate.nombre} · {candidate.partido}
+            {candidate.nombre} ({candidate.partido})
           </option>
         ))}
       </select>
@@ -463,11 +461,11 @@ export function CandidateSelect({
 
 function RecoveryState({ onRetry, error = false }: { onRetry: () => void; error?: boolean }) {
   return (
-    <div role={error ? "alert" : "status"} className="mt-6 rounded-xl border border-amber-500/40 bg-amber-950/20 p-4 text-sm text-amber-50">
+    <div role={error ? "alert" : "status"} className="hoja mt-6 p-4">
       <p>{error ? "No pudimos cargar las candidaturas. Inténtalo nuevamente." : "El padrón tiene candidaturas, pero aún no están disponibles para comparar."}</p>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <button type="button" onClick={onRetry} className="rounded-lg bg-white px-3 py-2 text-sm font-bold text-gray-950">Reintentar</button>
-        <Link href="/alcaldes/versus" className="rounded-lg border border-amber-200/50 px-3 py-2 font-bold">Cambiar municipalidad</Link>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button type="button" onClick={onRetry} className="boton">Reintentar</button>
+        <Link href="/alcaldes/versus" className="boton-2">Cambiar municipalidad</Link>
       </div>
     </div>
   );

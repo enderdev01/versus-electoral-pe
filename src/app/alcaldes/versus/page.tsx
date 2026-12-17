@@ -42,16 +42,12 @@ export default async function AlcaldesVersusPage({
 
   if (query.status !== "valid") {
     return (
-      <div className="min-h-screen bg-gray-950 px-4 py-8 sm:py-12">
-        <div className="mx-auto max-w-4xl">
-          <MunicipalEntry
-            autoFocus={query.status === "invalid"}
-            error={query.status === "invalid" ? query.message : undefined}
-            options={options}
-            resetHref="/alcaldes/versus"
-          />
-        </div>
-      </div>
+      <MunicipalEntry
+        autoFocus={query.status === "invalid"}
+        error={query.status === "invalid" ? query.message : undefined}
+        options={options}
+        resetHref="/alcaldes/versus"
+      />
     );
   }
 
@@ -59,11 +55,7 @@ export default async function AlcaldesVersusPage({
   if (!option) {
     // Defensive: keep the public route recoverable if the source catalog changes.
     return (
-      <div className="min-h-screen bg-gray-950 px-4 py-8 sm:py-12">
-        <div className="mx-auto max-w-4xl">
-          <MunicipalEntry error="La municipalidad indicada ya no está disponible." options={options} resetHref="/alcaldes/versus" />
-        </div>
-      </div>
+      <MunicipalEntry error="La municipalidad indicada ya no está disponible." options={options} resetHref="/alcaldes/versus" />
     );
   }
 
@@ -74,17 +66,15 @@ export default async function AlcaldesVersusPage({
     : undefined;
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      <VersusMunicipal
-        key={query.ambito}
-        ambito={query.ambito}
-        municipalityName={option.nombre}
-        rosterSlugs={roster.map((candidate) => candidate.slug)}
-        initialLeft={initialLeft}
-        options={options}
-        priority={query.prioridad}
-        notice={query.notice}
-      />
-    </div>
+    <VersusMunicipal
+      key={query.ambito}
+      ambito={query.ambito}
+      municipalityName={option.nombre}
+      rosterSlugs={roster.map((candidate) => candidate.slug)}
+      initialLeft={initialLeft}
+      options={options}
+      priority={query.prioridad}
+      notice={query.notice}
+    />
   );
 }

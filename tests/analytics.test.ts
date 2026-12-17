@@ -22,6 +22,9 @@ test("page analytics removes political and location identifiers", () => {
   assert.equal(toAnalyticsPagePath("/candidato/person?choice=x"), "/candidato/[slug]");
   assert.equal(toAnalyticsPagePath("/alcaldes/distrito/place#results"), "/alcaldes/distrito/[distrito]");
   assert.equal(toAnalyticsPagePath("/alcaldes/person"), "/alcaldes/[slug]");
+  assert.equal(toAnalyticsPagePath("/distrito/place"), "/distrito/[distrito]");
+  assert.equal(toAnalyticsPagePath("/preguntar?q=secret"), "/preguntar");
+  assert.equal(toAnalyticsPagePath("/guias/topic"), "/guias/[slug]");
   assert.equal(toAnalyticsPagePath("/unknown/private?q=secret"), "/other");
   assert.deepEqual(createAnalyticsConfig("/candidato/person?choice=x", ORIGIN), {
     page_path: "/candidato/[slug]",
@@ -53,11 +56,14 @@ test("GA initialization sets safe defaults before config", () => {
 
 test("custom events allow only approved names and fields", () => {
   assert.deepEqual(Object.values(ANALYTICS_EVENTS).sort(), [
+    "blind_versus_completed",
     "comparison_completed",
     "comparison_started",
     "cta_click",
+    "question_asked",
     "search_performed",
     "search_result_selected",
+    "share_clicked",
   ]);
   const calls: unknown[][] = [];
   const gtag = (...args: unknown[]) => calls.push(args);

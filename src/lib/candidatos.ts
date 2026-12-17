@@ -155,12 +155,17 @@ export const CANDIDATOS: CandidatoData[] = [
   },
 ];
 
+/**
+ * Etapa judicial de la que habla una noticia. La asigna un clasificador
+ * automático, así que describe la noticia y nunca se muestra como rasgo de la
+ * persona. Las claves son las de la base de datos.
+ */
 export const GRAVEDAD = {
-  MUY_PELIGROSO: { label: "Muy Peligroso", color: "#dc2626", description: "Sentencias firmes, condenas judiciales" },
-  PELIGROSO: { label: "Peligroso", color: "#ea580c", description: "Acusaciones fiscales formales, procesos penales abiertos" },
-  MODERADO: { label: "Moderado", color: "#ca8a04", description: "Denuncias en investigación, procesos administrativos" },
-  LEVE: { label: "Leve", color: "#2563eb", description: "Denuncias sin fundamento demostrado, controversias menores" },
-  LIMPIO: { label: "Limpio", color: "#16a34a", description: "Sin denuncias ni acusaciones conocidas" },
+  MUY_PELIGROSO: { label: "Sentencia", color: "#a30c24", description: "Habla de sentencias o condenas judiciales" },
+  PELIGROSO: { label: "Acusación", color: "#a8430a", description: "Habla de acusaciones fiscales o procesos penales" },
+  MODERADO: { label: "Investigación", color: "#7d5600", description: "Habla de denuncias o investigaciones en curso" },
+  LEVE: { label: "Cuestionamiento", color: "#2b4c9b", description: "Habla de controversias o cuestionamientos menores" },
+  LIMPIO: { label: "Campaña y otros", color: "#55546f", description: "Propuestas, opiniones y notas sin acusaciones" },
 } as const;
 
 export type GravedadKey = keyof typeof GRAVEDAD;

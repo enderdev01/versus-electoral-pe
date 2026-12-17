@@ -4,6 +4,9 @@ export const ANALYTICS_EVENTS = {
   ctaClicked: "cta_click",
   searchPerformed: "search_performed",
   searchResultSelected: "search_result_selected",
+  questionAsked: "question_asked",
+  blindVersusCompleted: "blind_versus_completed",
+  shareClicked: "share_clicked",
 } as const;
 
 export type AnalyticsEventName =
@@ -17,8 +20,18 @@ export type AnalyticsPagePath =
   | "/alcaldes/versus"
   | "/alcaldes/[slug]"
   | "/alcaldes/distrito/[distrito]"
+  | "/candidato"
   | "/candidato/[slug]"
   | "/versus"
+  | "/distrito"
+  | "/distrito/[distrito]"
+  | "/noticias"
+  | "/preguntar"
+  | "/a-ciegas"
+  | "/elecciones"
+  | "/guias"
+  | "/guias/[slug]"
+  | "/apoyanos"
   | "/other";
 
 export interface AnalyticsPageContext {
@@ -51,6 +64,9 @@ export interface AnalyticsEventParamsMap {
     query_length: number;
     result_count: number;
   };
+  question_asked: { query_length: number; result_count: number };
+  blind_versus_completed: Record<never, never>;
+  share_clicked: Record<never, never>;
 }
 
 export interface AnalyticsEventInput {
@@ -87,6 +103,9 @@ const EVENT_PARAM_RULES: Record<AnalyticsEventName, Record<string, ParamRule>> =
     query_length: isCount,
     result_count: isCount,
   },
+  question_asked: { query_length: isCount, result_count: isCount },
+  blind_versus_completed: {},
+  share_clicked: {},
 };
 
 /** Keeps only the approved fields of an event; returns null if any is missing or invalid. */
@@ -119,7 +138,15 @@ const STATIC_PAGE_PATHS = new Set<AnalyticsPagePath>([
   "/",
   "/alcaldes",
   "/alcaldes/versus",
+  "/candidato",
   "/versus",
+  "/distrito",
+  "/noticias",
+  "/preguntar",
+  "/a-ciegas",
+  "/elecciones",
+  "/guias",
+  "/apoyanos",
 ]);
 
 function normalizePathname(pathname: string): string {
@@ -139,6 +166,8 @@ export function toAnalyticsPagePath(pathname: string): AnalyticsPagePath {
   }
   if (/^\/alcaldes\/[^/]+$/.test(path)) return "/alcaldes/[slug]";
   if (/^\/candidato\/[^/]+$/.test(path)) return "/candidato/[slug]";
+  if (/^\/distrito\/[^/]+$/.test(path)) return "/distrito/[distrito]";
+  if (/^\/guias\/[^/]+$/.test(path)) return "/guias/[slug]";
 
   return "/other";
 }

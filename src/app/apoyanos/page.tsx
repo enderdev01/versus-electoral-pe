@@ -3,7 +3,7 @@ import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { ApoyanosContent } from "@/components/ApoyanosContent";
 
 export const metadata: Metadata = {
-  title: `Apóyanos | ${SITE_NAME}`,
+  title: "Apóyanos",
   description:
     "Apoya a Versus Electoral Perú con Yape, Plin o Ko-fi: un proyecto independiente, sin financiamiento partidario.",
   alternates: {

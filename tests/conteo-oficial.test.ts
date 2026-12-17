@@ -57,8 +57,12 @@ test("the committed snapshot is the final count and Lima shows the mayor the JNE
   const view = buildConteoOficialView();
   assert.ok(view);
   assert.ok(view.ambitos.every((a) => a.actasPct === 100));
-  const [lima, ...distritos] = view.ambitos;
+  const [lima] = view.ambitos;
   assert.equal(lima.filas[0].votos, 1_554_928);
   assert.equal(lima.proclamacion?.nombre, "Jeanette Alonzo Contreras");
-  assert.ok(distritos.every((a) => a.proclamacion === null));
+  // Only where ONPE's winning ticket does not name who takes office.
+  assert.deepEqual(
+    view.ambitos.filter((a) => a.proclamacion).map((a) => a.slug),
+    ["lima-metropolitana", "el-agustino", "independencia", "san-juan-de-lurigancho"]
+  );
 });

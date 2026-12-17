@@ -1,196 +1,169 @@
+import Form from "next/form";
 import Link from "next/link";
-import { ExitPollResults } from "@/components/ExitPollResults";
-import { FaqAccordion } from "@/components/FaqAccordion";
-import { FlashCountdown } from "@/components/FlashCountdown";
-import { HomeSearch } from "@/components/HomeSearch";
-import { OfficialCount } from "@/components/OfficialCount";
-import { SupportCard } from "@/components/SupportCard";
-import { buildConteoOficialView } from "@/lib/conteo-oficial";
-import { buildExitPollView, EXIT_POLL_AMBITO, EXIT_POLL_DEFAULT } from "@/lib/exit-poll";
-import { buildHomeSearchIndex } from "@/lib/home-search";
-import { distritosConCandidatos } from "@/lib/municipales";
+import { DemoCiegas } from "@/components/DemoCiegas";
+import { Hitos } from "@/components/Hitos";
+import { ListaTitulares } from "@/components/ListaTitulares";
+import { PortadaDistrito, type CedulaPortada } from "@/components/PortadaDistrito";
+import { rondasDeMuestra } from "@/lib/a-ciegas";
+import { autoridades } from "@/lib/autoridades";
+import { proximosHitos } from "@/lib/calendario";
+import { ELECCIONES, eleccionVigente } from "@/lib/elecciones";
+import { diaEnLima, diasHasta, fechaLarga } from "@/lib/fecha";
+import { PERIODO } from "@/lib/periodo";
+import { TEMAS_PLAN } from "@/lib/temas-plan";
+import { obtenerTitulares } from "@/lib/titulares";
 
-// La elección terminó y ya no hay tareas programadas: los datos no cambian solos.
-export const revalidate = 86400;
+// isr-budget-ok: los titulares cambian cada hora y es una sola ruta, unas 720 escrituras al mes.
+export const revalidate = 3600;
 
-export default function Home() {
-  const searchIndex = buildHomeSearchIndex();
-  // Election night: once exit poll or official numbers are loaded the hero swaps
-  // its CTAs, countdown and support card for the results.
-  const exitPoll = buildExitPollView();
-  const conteo = buildConteoOficialView();
-  const resultsMode = exitPoll.length > 0 || conteo !== null;
+const EJEMPLOS = ["serenazgo y cámaras", "recojo de basura", "pistas y veredas", "salud mental"];
 
-  const faqData = [
-    {
-      question: "¿De dónde se obtiene la información de los candidatos?",
-      answer:
-        "Las candidaturas y planes de gobierno proceden de la Plataforma Electoral del JNE. Las noticias se recopilan de más de 20 medios periodísticos peruanos y cada registro conserva el enlace a su fuente original.",
-    },
-    {
-      question: "¿Cómo se clasifica la gravedad de las noticias?",
-      answer:
-        "Se usa un sistema de clasificación contextual que analiza la dirección de la acción: si el candidato fue sentenciado, acusado o investigado (se clasifica por gravedad) o si el candidato propone, opina o critica (se descarta). Esto evita falsos positivos como clasificar una propuesta de ley como una sentencia.",
-    },
-    {
-      question: "¿Con qué frecuencia se actualiza la información?",
-      answer:
-        "La recopilación de noticias cerró en diciembre de 2026, al terminar las elecciones. Las noticias reunidas hasta entonces siguen disponibles con el enlace a su fuente original.",
-    },
-    {
-      question: "¿Esta clasificación tiene valor legal?",
-      answer:
-        "No. Las clasificaciones son automáticas y orientativas. No constituyen juicio legal ni reemplazan la presunción de inocencia. Consulte las fuentes originales para información completa.",
-    },
-  ];
-
-  const faqStructuredData = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqData.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-    })),
-  };
-
-  return (
-    <div className="min-h-screen bg-gray-950 text-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData) }}
-      />
-
-      {/* Hero: compact so the search box clears the fold at 390x844 */}
-      {/* No overflow-hidden on the section: it would clip the search results popover. */}
-      <section className="relative px-4 pt-8 pb-6 text-center sm:pt-12 sm:pb-8">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div className="absolute inset-0 bg-gradient-to-b from-red-950/20 via-gray-950/50 to-gray-950" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(220,38,38,0.08),transparent_70%)]" />
-        </div>
-        <div className="relative mx-auto max-w-4xl">
-          <p className="mb-2 hidden animate-fade-in text-[11px] font-bold uppercase tracking-[0.35em] text-red-500 sm:block">
-            Elecciones Municipales · Lima 2026
-          </p>
-          {resultsMode ? (
-            <>
-              <h1 className="text-3xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-                <span className="text-white">Resultados</span>{" "}
-                <span className="text-red-500">{conteo ? "oficiales ONPE" : "boca de urna"}</span>
-              </h1>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-snug text-gray-400 sm:text-base">
-                {conteo
-                  ? "Conteo de actas de Lima Metropolitana y sus distritos. Elige tu distrito para ver su alcaldía."
-                  : "Estimaciones de las encuestadoras al cierre de la votación. No son resultados oficiales."}
-              </p>
-            </>
-          ) : (
-            <>
-              <h1 className="text-3xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-                <span className="text-white">Versus</span>{" "}
-                <span className="text-red-500">Electoral Perú</span>
-              </h1>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-snug text-gray-400 sm:text-base">
-                Compara candidatos municipales, sus propuestas oficiales y noticias verificadas.
-              </p>
-            </>
-          )}
-
-          <div className="mt-6 sm:mt-8">
-            <HomeSearch index={searchIndex} />
-            {/* The one entry point to Versus from the home page, kept next to search so it is reachable without scrolling */}
-            {resultsMode ? null : (
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-3">
-              <Link
-                prefetch={false}
-                href="/alcaldes/versus"
-                data-analytics-cta="compare_candidates"
-                data-analytics-location="home_hero"
-                className="group inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-red-500/30 bg-red-950/20 px-3 py-2 text-xs font-bold uppercase tracking-wide sm:gap-2 sm:px-6 sm:py-3 sm:text-sm sm:tracking-wider text-red-400 transition-[color,background-color,border-color,transform] duration-150 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-red-500/60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-red-950/30 active:scale-[0.97]"
-              >
-                Comparar candidatos
-                <svg
-                  className="h-3.5 w-3.5 transition-transform duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-              {/* Official ONPE lookup; we only link to it and never ask for the voter's DNI ourselves */}
-              <a
-                href="https://consultaelectoral.onpe.gob.pe/inicio"
-                data-analytics-cta="voting_place"
-                data-analytics-location="home_hero"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-gray-600 bg-gray-900/60 px-3 py-2 text-xs font-bold uppercase tracking-wide sm:gap-2 sm:px-6 sm:py-3 sm:text-sm sm:tracking-wider text-gray-200 transition-[color,background-color,border-color,transform] duration-150 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-gray-400 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white active:scale-[0.97]"
-              >
-                Conoce tu local de votación
-                <svg className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5h5v5M19 5l-8 8M10 7H6a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1v-4" />
-                </svg>
-                <span className="sr-only">(sitio oficial de la ONPE, se abre en otra pestaña)</span>
-              </a>
-            </div>
-            )}
-          </div>
-
-          {resultsMode ? (
-            <>
-              {/* Above the exit poll: with 10 rows anything below would fall far below the fold */}
-              {conteo ? (
-                <OfficialCount conteo={conteo} />
-              ) : (
-                <OfficialCountNotice distritos={distritosConCandidatos().length} />
-              )}
-              {exitPoll.length > 0 && (
-                <ExitPollResults sources={exitPoll} defaultSource={EXIT_POLL_DEFAULT} ambito={EXIT_POLL_AMBITO} />
-              )}
-            </>
-          ) : (
-            <FlashCountdown />
-          )}
-        </div>
-      </section>
-
-      {/* Support ask placed right after the countdown so it is visible without scrolling */}
-      {resultsMode ? null : (
-        <div className="mx-auto w-full max-w-[50rem] px-4">
-          <SupportCard />
-        </div>
-      )}
-
-      {/* FAQ */}
-      <section id="faq" className="mt-10 border-t border-gray-800/40 px-4 py-12 sm:mt-14 sm:py-20">
-        <div className="mx-auto max-w-4xl">
-          <h2 className="mb-6 text-center text-lg font-black sm:mb-10 sm:text-xl uppercase tracking-[0.2em] text-white">
-            Preguntas Frecuentes
-          </h2>
-          <div className="mx-auto max-w-3xl">
-            <FaqAccordion items={faqData} />
-          </div>
-        </div>
-      </section>
-    </div>
-  );
+function cedulas(): CedulaPortada[] {
+  return [...autoridades().values()].map((a) => {
+    // Una por tema, para que la muestra no sea solo de seguridad.
+    const propuestas = a.plan?.propuestas ?? [];
+    const muestra = Object.keys(TEMAS_PLAN).flatMap((t) => propuestas.find((p) => p.dimension === t) ?? []);
+    return {
+      slug: a.ambito,
+      lugar: a.lugar,
+      nombre: a.nombre,
+      partido: a.partido,
+      estado: a.estado,
+      foto: a.ficha,
+      vacante: a.vacante,
+      promesas: muestra.slice(0, 3).map((p) => p.objetivo),
+      total: propuestas.length,
+    };
+  });
 }
 
-function OfficialCountNotice({ distritos }: { distritos: number }) {
+/** Cada día abre con un distrito distinto, para no favorecer siempre al mismo. */
+function distritoDelDia(opciones: CedulaPortada[], ahora: number): string {
+  const completas = opciones.filter((c) => c.foto && c.promesas.length === 3);
+  return completas[Math.floor(ahora / 86_400_000) % completas.length].slug;
+}
+
+async function ahoraAlRegenerar(): Promise<number> {
+  return Date.now();
+}
+
+export default async function Home() {
+  const [ahora, titulares] = await Promise.all([ahoraAlRegenerar(), obtenerTitulares()]);
+  const opciones = cedulas();
+  const vigente = eleccionVigente(ahora);
+  const faltan = diasHasta(PERIODO.inicio, ahora);
+  const rondas = rondasDeMuestra();
+
   return (
-    <div className="mx-auto mt-6 flex w-full max-w-3xl items-start gap-3 rounded-2xl border border-dashed border-gray-700 bg-gray-900/20 px-4 py-3 text-left sm:mt-8 sm:px-6">
-      <span className="relative mt-1.5 flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-60 motion-reduce:animate-none" />
-        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
-      </span>
-      <div>
-        <p className="text-sm font-bold text-white">Conteo oficial de la ONPE: en preparación</p>
-        <p className="mt-1 text-xs leading-relaxed text-gray-400">
-          Estamos trabajando para traer aquí el conteo oficial de Lima Metropolitana y de los {distritos} distritos
-          apenas la ONPE publique sus actas procesadas.
+    <>
+      {vigente && (
+        <p className="bg-tinta text-white">
+          <span className="contenedor flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+            <span>{vigente.nombre}: se vota el {fechaLarga(vigente.fecha)}.</span>
+            <Link prefetch={false} href={vigente.listaPath} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+              Ver {vigente.cargo}
+            </Link>
+          </span>
         </p>
-      </div>
-    </div>
+      )}
+
+      <section className="border-b border-linea bg-hoja">
+        <PortadaDistrito cedulas={opciones} inicial={distritoDelDia(opciones, ahora)}>
+          <h1 className="titular text-5xl sm:text-6xl lg:text-7xl">Ya votaste. Ahora mira si cumplen.</h1>
+          <p className="mt-5 max-w-xl text-lg text-tinta-2">
+            {faltan > 0
+              ? `Los nuevos alcaldes asumen en ${faltan} ${faltan === 1 ? "día" : "días"}. `
+              : "Los nuevos alcaldes ya están en funciones. "}
+            Aquí está cada promesa de su plan oficial, con su meta y una casilla que solo marcamos cuando hay pruebas.
+          </p>
+        </PortadaDistrito>
+      </section>
+
+      {rondas.length > 0 && (
+        // Las tarjetas de la demostración entran desde los lados: sin el recorte ensanchan la página en el teléfono.
+        <section className="overflow-x-clip bg-cedula">
+          <div className="contenedor grid gap-8 py-14 sm:py-20 lg:grid-cols-[1fr_1.6fr] lg:items-center lg:gap-14">
+            <div>
+              <h2 className="titular text-4xl sm:text-5xl">Versus a ciegas</h2>
+              <p className="mt-4 text-lg">
+                Dos propuestas reales, sin decir de quién son. Marca la que prefieres cinco veces y descubre a quién elegiste.
+              </p>
+              <Link prefetch={false} href="/a-ciegas" className="boton mt-6 max-sm:w-full">Jugar</Link>
+            </div>
+            <DemoCiegas rondas={rondas} />
+          </div>
+        </section>
+      )}
+
+      <section className="contenedor py-14 sm:py-20">
+        <div className="max-w-3xl">
+          <h2 className="titular text-4xl sm:text-5xl">Pregúntale a los 485 planes</h2>
+          <p className="mt-4 text-lg text-tinta-2">
+            Busca en 7,020 propuestas registradas en el JNE. La IA las resume y te dice de cuál sale cada frase.
+          </p>
+          <Form action="/preguntar" prefetch={false} className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <label htmlFor="portada-pregunta" className="sr-only">Tu pregunta</label>
+            <input
+              id="portada-pregunta"
+              name="q"
+              type="search"
+              required
+              minLength={3}
+              maxLength={160}
+              enterKeyHint="search"
+              placeholder="¿Qué proponen contra la extorsión?"
+              className="campo"
+            />
+            <button type="submit" className="boton shrink-0">Preguntar</button>
+          </Form>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {EJEMPLOS.map((e) => (
+              <li key={e}>
+                <Link prefetch={false} href={`/preguntar?q=${encodeURIComponent(e)}`} className="ficha">{e}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-y border-linea bg-hoja">
+        <div className="contenedor grid gap-12 py-14 sm:py-20 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
+          <div>
+            <h2 className="titular text-3xl sm:text-4xl">Lo último en política</h2>
+            {titulares.length > 0 ? (
+              <>
+                <ListaTitulares titulares={titulares.slice(0, 4)} />
+                <Link prefetch={false} href="/noticias" className="enlace mt-4 inline-flex min-h-11 items-center">Ver todas las noticias</Link>
+              </>
+            ) : (
+              <p className="mt-4 text-tinta-2">Los medios no respondieron en la última actualización. Vuelve a intentarlo en una hora.</p>
+            )}
+          </div>
+          <div>
+            <h2 className="titular text-3xl sm:text-4xl">Fechas que importan</h2>
+            <Hitos hitos={proximosHitos(ahora, 4)} hoy={diaEnLima(ahora)} />
+          </div>
+        </div>
+      </section>
+
+      <section className="contenedor py-14 sm:py-20">
+        <h2 className="titular text-3xl sm:text-4xl">El archivo de 2026</h2>
+        <p className="mt-3 max-w-2xl text-lg text-tinta-2">
+          Candidatos, planes, noticias y resultados siguen aquí, para comparar lo que se dijo con lo que se hizo.
+        </p>
+        <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
+          {ELECCIONES.map((e) => (
+            <li key={e.id} className="border-t border-linea py-5">
+              <h3 className="text-xl font-bold">{e.nombre}</h3>
+              <p className="mt-2 text-tinta-2">{e.resultado}</p>
+              <p className="mt-2 flex flex-wrap gap-x-6">
+                <Link prefetch={false} href={e.listaPath} className="enlace inline-flex min-h-11 items-center">Ver candidatos</Link>
+                <Link prefetch={false} href={e.versusPath} className="enlace inline-flex min-h-11 items-center">Comparar dos</Link>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }

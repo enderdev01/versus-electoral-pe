@@ -5,11 +5,8 @@ import conteoData from "./conteo-oficial-data.json";
 /**
  * Official ONPE count.
  *
- * The home page renders the snapshot committed in conteo-oficial-data.json and
- * then polls /api/onpe/conteo, which serves the copy `npm run sync:onpe` keeps in
- * the database, so the count updates every minute without redeploys. The
- * committed snapshot is the fallback. Percentages are of valid votes, as ONPE
- * shows them.
+ * /elecciones and /distrito/* render the final snapshot committed in
+ * conteo-oficial-data.json. Percentages are of valid votes, as ONPE shows them.
  */
 
 export interface ConteoAmbitoInput {
@@ -49,9 +46,15 @@ export interface Proclamacion {
   partido: string;
   nota: string;
   url: string;
+  /** Nobody was proclaimed yet: `nombre` describes the post, not a person. */
+  vacante?: boolean;
 }
 
-/** Ámbitos where the JNE proclaimed someone other than the name ONPE lists on the winning ticket. */
+/** El Peruano, 27 Nov 2026: district mayors of Lima who already received their credential. */
+export const URL_CREDENCIALES =
+  "https://elperuano.pe/noticia/309869-jne-ya-entrego-credenciales-a-17-alcaldes-distritales-electos-en-lima-quienes-son";
+
+/** Ámbitos where the name ONPE lists on the winning ticket is not who takes office. */
 const PROCLAMACIONES: Record<string, Proclamacion> = {
   [AMBITO_PROVINCIAL]: {
     titulo: "Alcaldesa proclamada por el JNE",
@@ -59,6 +62,28 @@ const PROCLAMACIONES: Record<string, Proclamacion> = {
     partido: "Renovación Popular",
     nota: "Rafael López Aliaga no será alcalde: encabezó la lista más votada, pero la prohibición de reelección inmediata le impide asumir el cargo. El JNE lo proclamó primer regidor.",
     url: "https://portal.jne.gob.pe/portal/Pagina/Nota/22083",
+  },
+  "san-juan-de-lurigancho": {
+    titulo: "Alcaldesa por mandato del JNE",
+    nombre: "Margiori Mejía Alva",
+    partido: "Somos Perú",
+    nota: "El alcalde actual, Jesús Maldonado, iba como primer regidor en la lista más votada. El JNE resolvió que no puede volver a la alcaldía y el 26 de noviembre de 2026 ordenó proclamar a Margiori Mejía.",
+    url: "https://caretas.pe/edicion_2761/mar-de-fondo-36/",
+  },
+  independencia: {
+    titulo: "Alcaldesa electa",
+    nombre: "Elsa Elvira Ramírez Estrada de Rojas",
+    partido: "Somos Perú",
+    nota: "La ONPE publicó este resultado con el nombre del partido. La alcaldesa electa ya recibió su credencial.",
+    url: URL_CREDENCIALES,
+  },
+  "el-agustino": {
+    titulo: "Alcaldía por definir",
+    nombre: "El cargo está vacante",
+    partido: "Podemos Perú",
+    nota: "El jurado electoral designó al alcalde actual, Richard Soria, como primer regidor y dejó vacante la alcaldía en noviembre de 2026. Actualizaremos esta página cuando haya una proclamación.",
+    url: "https://diariocorreo.pe/politica/jee-frena-la-reeleccion-encubierta-de-el-agustino-noticia/",
+    vacante: true,
   },
 };
 

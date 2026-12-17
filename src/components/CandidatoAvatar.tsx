@@ -8,23 +8,20 @@ interface CandidatoAvatarProps {
   nombre: string;
   size?: number;
   className?: string;
-  style?: React.CSSProperties;
-  fill?: boolean;
 }
 
-export function CandidatoAvatar({ slug, nombre, size = 160, className = "", style, fill = false }: CandidatoAvatarProps) {
+export function CandidatoAvatar({ slug, nombre, size = 160, className = "" }: CandidatoAvatarProps) {
   // El manifiesto se genera en el build a partir de public/candidatos, así que
-  // los slugs sin foto van directo a las iniciales. Antes se sondeaban las
-  // extensiones una por una y cada candidato sin imagen disparaba 4 respuestas
-  // 404 que la CDN no cachea.
+  // los slugs sin foto van directo a las iniciales, sin disparar respuestas 404
+  // que la CDN no cachea.
   const src = fotoDeCandidato(slug);
   const [slugRoto, setSlugRoto] = useState<string | null>(null);
   const mostrarFoto = src !== null && slugRoto !== slug;
 
   return (
     <div
-      className={`relative overflow-hidden bg-gray-800 ${className}`}
-      style={{ width: fill ? "100%" : size, height: fill ? "100%" : size, ...style }}
+      className={`relative shrink-0 overflow-hidden rounded-lg bg-cedula ${className}`}
+      style={{ width: size, height: size }}
     >
       {mostrarFoto ? (
         /* eslint-disable-next-line @next/next/no-img-element */
@@ -36,14 +33,16 @@ export function CandidatoAvatar({ slug, nombre, size = 160, className = "", styl
           height={size}
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover"
+          className="size-full object-cover object-top"
           onError={() => setSlugRoto(slug)}
         />
       ) : (
-        <div className="flex items-center justify-center h-full w-full text-gray-400 font-black"
-          style={{ fontSize: size * 0.3 }}
+        <div
+          className="flex size-full items-center justify-center font-extrabold text-tinta-2"
+          style={{ fontSize: size * 0.34 }}
+          aria-hidden="true"
         >
-          {nombre.split(" ").filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase()}
+          {nombre.split(" ").filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
         </div>
       )}
     </div>

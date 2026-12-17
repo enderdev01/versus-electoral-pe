@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { CANDIDATOS, type GravedadKey } from "@/lib/candidatos";
+import { CANDIDATOS } from "@/lib/candidatos";
 import { CandidatoDetalleClient } from "@/components/CandidatoDetalleClient";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 
@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!candidato) return { title: "Candidato no encontrado" };
 
-  const title = `${candidato.nombre} — Denuncias y Acusaciones`;
-  const description = `Registro de acusaciones, denuncias y sentencias de ${candidato.nombre} (${candidato.partido}). Información recopilada de fuentes periodísticas peruanas.`;
+  const title = `${candidato.nombre}: noticias y denuncias en la campaña 2026`;
+  const description = `Noticias y publicaciones sobre ${candidato.nombre} (${candidato.partido}) en la campaña presidencial 2026, ordenadas por la etapa judicial de la que hablan y con enlace a cada una.`;
 
   return {
     title,
@@ -46,8 +46,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
   };
 }
-
-const ORDEN_GRAVEDAD: GravedadKey[] = ["MUY_PELIGROSO", "PELIGROSO", "MODERADO", "LEVE", "LIMPIO"];
 
 export default async function CandidatoPage({ params }: PageProps) {
   const { slug } = await params;
@@ -75,14 +73,6 @@ export default async function CandidatoPage({ params }: PageProps) {
     gravedadCounts[n.gravedad] = (gravedadCounts[n.gravedad] || 0) + 1;
   }
 
-  let peorGravedad: GravedadKey = "LIMPIO";
-  for (const g of ORDEN_GRAVEDAD) {
-    if (gravedadCounts[g]) {
-      peorGravedad = g;
-      break;
-    }
-  }
-
   const personStructuredData = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -101,8 +91,10 @@ export default async function CandidatoPage({ params }: PageProps) {
         slug={slug}
         nombre={candidato.nombre}
         partido={candidato.partido}
-        peorGravedad={peorGravedad}
+        postulacion="Presidencia de la República, 2026"
         gravedadCounts={gravedadCounts}
+        volver={{ href: "/candidato", texto: "Candidatos presidenciales" }}
+        compareHref={`/versus?a=${slug}`}
         noticias={candidato.noticias.map((n) => ({
           id: n.id,
           titulo: n.titulo,
@@ -110,7 +102,6 @@ export default async function CandidatoPage({ params }: PageProps) {
           url: n.url,
           fuente: n.fuente,
           gravedad: n.gravedad,
-          tipo: n.tipo,
           fechaNoticia: n.fechaNoticia?.toISOString() ?? null,
         }))}
       />

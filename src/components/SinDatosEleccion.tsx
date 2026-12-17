@@ -6,10 +6,10 @@ import Link from "next/link";
  * la sección se muestra explícitamente como pendiente.
  */
 export function SinDatosEleccion({
-  titulo = "Padrón aún no disponible",
-  detalle = "Cargaremos a los candidatos cuando el JNE publique las listas inscritas para las municipales 2026.",
-  ctaHref = "/candidato",
-  ctaLabel = "Ver candidatos presidenciales",
+  titulo = "Todavía no hay candidatos inscritos",
+  detalle = "Los publicaremos cuando el JNE difunda las listas.",
+  ctaHref = "/elecciones",
+  ctaLabel = "Ver otras elecciones",
 }: {
   titulo?: string;
   detalle?: string;
@@ -17,17 +17,10 @@ export function SinDatosEleccion({
   ctaLabel?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-gray-800 bg-gray-900/40 px-6 py-12 text-center">
-      <p className="text-sm sm:text-base font-black text-amber-400 uppercase tracking-wider">
-        ⏳ {titulo}
-      </p>
-      <p className="mx-auto mt-2 max-w-md text-sm text-gray-400">{detalle}</p>
-      <Link prefetch={false}
-        href={ctaHref}
-        className="mt-5 inline-block rounded-full bg-red-600/20 px-4 py-2 text-xs font-bold uppercase tracking-wider text-red-400 transition hover:bg-red-600/30"
-      >
-        {ctaLabel}
-      </Link>
+    <div className="hoja max-w-2xl p-6">
+      <h2 className="text-xl font-bold">{titulo}</h2>
+      <p className="mt-2 text-tinta-2">{detalle}</p>
+      <Link prefetch={false} href={ctaHref} className="boton mt-5">{ctaLabel}</Link>
     </div>
   );
 }
