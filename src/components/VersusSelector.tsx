@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { GravedadBadge } from "./GravedadBadge";
 import { CandidatoAvatar } from "./CandidatoAvatar";
+import { NoticiaLink } from "./SmartlinkLink";
 import { GRAVEDAD, type GravedadKey } from "@/lib/candidatos";
 import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
 import { fechaArchivo } from "@/lib/fecha";
@@ -90,14 +91,7 @@ function Noticias({ candidato, noticias }: { candidato: CandidatoAPI; noticias: 
           {noticias.map((n) => (
             <li key={n.id} className="p-4">
               <GravedadBadge gravedad={n.gravedad} />
-              <a
-                href={n.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="enlace mt-1 block break-words"
-              >
-                {n.titulo}
-              </a>
+              <NoticiaLink href={n.url} className="enlace mt-1 block break-words">{n.titulo}</NoticiaLink>
               <p className="mt-1 text-sm text-tinta-2">
                 {[n.fuente, fechaArchivo(n.fechaNoticia)].filter(Boolean).join(", ")}
               </p>

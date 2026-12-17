@@ -5,7 +5,6 @@ import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 import { Casilla } from "@/components/Casilla";
 import { NavegacionCabecera, NavegacionMovil } from "@/components/Navegacion";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
-import { Popunder } from "@/components/Popunder";
 import { isProductionAnalyticsEnvironment } from "@/lib/analytics";
 import "./globals.css";
 
@@ -209,7 +208,6 @@ export default function RootLayout({
           </div>
         </footer>
         <NavegacionMovil />
-        {analyticsEnabled ? <Popunder /> : null}
       </body>
     </html>
   );

@@ -38,5 +38,5 @@ Run with `node scripts/control.mjs get <path>` (status, size) or `screenshot <pa
 - Promise boxes come from `src/lib/seguimiento-data.json`, empty until there is evidence. A box is ticked only for `cumplida`.
 - Headlines are fetched from public RSS feeds when the home and `/noticias` regenerate (one hour). A feed that fails contributes nothing and the page still renders.
 - The chosen district lives in `localStorage` (`mi-distrito`), never on the server.
-- The Adsterra popunder (`Popunder`) loads only when built and served with `VERCEL_ENV=production`: on every route except `/apoyanos` until 2026-12-21 00:00 Lima time, then only on `/alcaldes*`. The route and date rule is `hasPopunder` in `src/lib/popunder.ts`.
+- The only ad is the Adsterra Smartlink (`src/components/SmartlinkLink.tsx`): one new tab per browser session (cookie `smartlink-opened`), on the first click on a news link or button (article links, "Ver todas las noticias", "Ver más noticias"). On that click an article opens in the current tab, because browsers allow one new tab per click. It also fires in local builds: block `profitableratecpmnetwork.com` when testing.
 - `/local-admin/news-audit` answers 200 on loopback only; it is an operator tool, not a public feature. Do not exercise its POST/PATCH.

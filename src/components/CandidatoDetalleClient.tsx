@@ -11,6 +11,7 @@ import type { PlanGobiernoView } from "@/lib/planes-gobierno";
 import { CandidatoAvatar } from "./CandidatoAvatar";
 import { NoticiaItem } from "./NoticiaItem";
 import { PlanGobierno } from "./PlanGobierno";
+import { openSmartlinkOnce } from "./SmartlinkLink";
 
 const ETAPAS = Object.keys(GRAVEDAD) as GravedadKey[];
 
@@ -165,7 +166,14 @@ export function CandidatoDetalleClient({
               <p className="mt-6 text-lg">Ninguna noticia coincide. Prueba con otra palabra o quita el filtro.</p>
             )}
             {filtradas.length > visibles && (
-              <button type="button" className="boton-2 mt-4 max-sm:w-full" onClick={() => setVisibles((v) => v + POR_PAGINA)}>
+              <button
+                type="button"
+                className="boton-2 mt-4 max-sm:w-full"
+                onClick={() => {
+                  openSmartlinkOnce();
+                  setVisibles((v) => v + POR_PAGINA);
+                }}
+              >
                 Ver más noticias ({filtradas.length - visibles})
               </button>
             )}
